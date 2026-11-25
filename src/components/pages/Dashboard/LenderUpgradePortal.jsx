@@ -278,13 +278,13 @@ export default function LenderUpgradePortal() {
             alt="OxyLoans"
             style={{ height: 36, marginBottom: 10 }}
             onError={(e) => { e.target.style.display = "none"; }}
-          /> */}
-              <h3 style={{ fontWeight: 700, marginBottom: 6 }}>
-                AI Dashboard Plans
-              </h3>
-              <p style={{ color: "#8c8c8c", fontSize: 14 }}>
-                Unlock AI-powered insights on your lending portfolio
-              </p>
+          />
+          <h3 style={{ fontWeight: 700, marginBottom: 6 }}>
+            AI Dashboard Plans
+          </h3>
+          <p style={{ color: "#8c8c8c", fontSize: 14 }}>
+            Unlock AI-powered insights on your lending portfolio
+          </p>
 
           {!onTrial && validUntil && (
             <span style={{
@@ -306,8 +306,8 @@ export default function LenderUpgradePortal() {
               ← Dashboard
             </button>
             <button onClick={handleLogout} style={styles.linkBtn}>Logout</button>
-          </div> */}
-            </div>
+          </div>
+        </div>
 
         {/* Free trial banner */}
         {onTrial && (
@@ -349,158 +349,6 @@ export default function LenderUpgradePortal() {
         )}
 
         {plansLoading ? (
-          <p style={{ textAlign: "center", color: "#8c8c8c" }}>Loading your plan…</p>
-        ) : (
-          <div style={{ display: "flex", gap: 24, justifyContent: "center" }}>
-            {PLANS.map((plan) => {
-              const isPaidThisPlan = (plan.key === "PRO" && isPaidPro) || (plan.key === "SMART" && isPaidSmart);
-              const isDowngrade = isPaidPro && plan.key === "SMART"; // PRO → Smart = downgrade
-              const isUpgradeFromSmart = plan.key === "PRO" && isPaidSmart;
-              const isActionable = !isPaidThisPlan && !isDowngrade;
-
-              let btnLabel;
-              if (paying === plan.key) {
-                btnLabel = "Processing…";
-              } else if (isPaidThisPlan) {
-                btnLabel = "✓ Current Plan";
-              } else if (isDowngrade) {
-                btnLabel = "Downgrade not available";
-              } else if (onTrial) {
-                btnLabel = `Subscribe to OXY ${plan.label} — ₹${plan.displayPrice.toLocaleString("en-IN")}/year`;
-              } else if (isUpgradeFromSmart) {
-                btnLabel = "Upgrade to Pro — ₹500 more/yr";
-              } else {
-                btnLabel = `Subscribe to OXY ${plan.label} — ₹${plan.displayPrice.toLocaleString("en-IN")}/year`;
-              }
-
-              return (
-                <div key={plan.key} style={{
-                  flex: "1 1 0", maxWidth: 380,
-                  background: "#fff", borderRadius: 18,
-                  border: plan.key === "PRO"
-                    ? `2px solid ${plan.color}`
-                    : isPaidThisPlan
-                      ? `2px solid ${plan.color}`
-                      : "1px solid #e8e8e8",
-                  boxShadow: plan.key === "PRO"
-                    ? `0 6px 28px ${plan.color}33`
-                    : "0 2px 10px rgba(0,0,0,0.06)",
-                  padding: 28, display: "flex", flexDirection: "column",
-                }}>
-                  {/* Plan header */}
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <h5 style={{ fontWeight: 800, color: plan.color, margin: 0, fontSize: 18 }}>{plan.label}</h5>
-                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      {onTrial && plan.key === "PRO" && (
-                        <span style={{ background: "#fff3cd", color: "#856404", borderRadius: 10, padding: "2px 8px", fontSize: 10, fontWeight: 700 }}>
-                          FREE TRIAL
-                        </span>
-                      )}
-                      {plan.badge && (
-                        <span style={{ background: plan.color + "22", color: plan.color, borderRadius: 12, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>
-                          {plan.badge}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Price */}
-                  <div style={{ marginBottom: 4 }}>
-                    <span style={{ fontSize: 32, fontWeight: 800 }}>₹{plan.displayPrice.toLocaleString("en-IN")}</span>
-                    <span style={{ fontSize: 13, color: "#8c8c8c", marginLeft: 4 }}>/year</span>
-                  </div>
-
-                  {/* Early subscriber note */}
-                  {onTrial && (
-                    <div style={{ fontSize: 12, color: "#722ed1", fontWeight: 600, marginBottom: 14 }}>
-                      Subscribe now → valid until Aug 1, 2027
-                    </div>
-                  )}
-
-                  {/* Features */}
-                  <ul style={{ listStyle: "none", padding: 0, flex: 1, margin: "0 0 16px 0" }}>
-                    {plan.features.map((f, i) => (
-                      <li key={i} style={{ fontSize: 13, marginBottom: 7, display: "flex", alignItems: "flex-start" }}>
-                        <span style={{ color: "#52c41a", marginRight: 8, flexShrink: 0 }}>✓</span>{f}
-                      </li>
-                    ))}
-                    {(plan.locked || []).map((f, i) => (
-                      <li key={`l${i}`} style={{ fontSize: 13, marginBottom: 7, color: "#bfbfbf", display: "flex", alignItems: "flex-start" }}>
-                        <span style={{ marginRight: 8, flexShrink: 0 }}>🔒</span>{f}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* CTA button */}
-                  <button
-                    onClick={() => isActionable && handleSubscribe(plan.key)}
-                    disabled={!isActionable || paying === plan.key}
-                    style={{
-                      ...styles.planBtn,
-                      background: isPaidThisPlan ? plan.color + "22" : isDowngrade ? "#f5f5f5" : plan.color,
-                      color: isPaidThisPlan ? plan.color : isDowngrade ? "#bfbfbf" : "#fff",
-                      cursor: isActionable ? "pointer" : "default",
-                      fontSize: onTrial ? 13 : 14,
-                    }}
-                  >
-                    {btnLabel}
-                  </button>
-                </div>
-                <span
-                  style={{
-                    background: "rgba(255,255,255,0.2)",
-                    color: "#fff",
-                    borderRadius: 20,
-                    padding: "4px 14px",
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
-                  Trial ends{" "}
-                  {new Date(trialEndsOn).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-            )}
-
-            {planError && <div style={styles.errorBox}>{planError}</div>}
-
-            {pendingOrderId && onTrial && (
-              <div
-                style={{
-                  background: "#fff7e6",
-                  border: "1px solid #ffa940",
-                  borderRadius: 12,
-                  padding: "14px 20px",
-                  textAlign: "center",
-                  marginBottom: 24,
-                }}
-              >
-                <strong>Payment detected!</strong> You have a recent payment
-                pending verification.{" "}
-                <button
-                  onClick={handleVerifyPending}
-                  disabled={verifying}
-                  style={{
-                    background: "#fa8c16",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    fontWeight: 600,
-                    padding: "4px 16px",
-                    cursor: "pointer",
-                    marginLeft: 8,
-                  }}
-                >
-                  {verifying ? "Verifying…" : "Activate Subscription"}
-                </button>
-              </div>
-            )}
-
-            {plansLoading ? (
               <p style={{ textAlign: "center", color: "#8c8c8c" }}>
                 Loading your plan…
               </p>
@@ -720,20 +568,6 @@ export default function LenderUpgradePortal() {
                 })}
               </div>
             )}
-
-            <p
-              style={{
-                textAlign: "center",
-                color: "#bfbfbf",
-                fontSize: 12,
-                marginTop: 32,
-              }}
-            >
-              Annual subscription · Auto-renews on expiry · Cancel anytime
-              before renewal
-            </p>
-          </div>
-        )}
 
         <p style={{ textAlign: "center", color: "#bfbfbf", fontSize: 12, marginTop: 32 }}>
           Annual subscription · Auto-renews on expiry · Cancel anytime before renewal

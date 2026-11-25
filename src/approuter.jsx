@@ -3,6 +3,8 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import PrivacyPolicy from "./components/pages/Static/PrivacyPolicy";
 import TermsOfService from "./components/pages/Static/TermsOfService";
 import OpenPlatformScore from "./components/pages/OpenPlatform/OpenPlatformScore";
+import LenderUpgradePortal from "./components/pages/Dashboard/LenderUpgradePortal";
+import AISubscriptionSuccess from "./components/pages/Dashboard/AISubscriptionSuccess";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import EscrowDeals from "./components/pages/Oxyloans/Admin/Deals/EscrowDeals/EscrowDeals";
@@ -496,6 +498,8 @@ const AppRouter = () => {
         <Route path="/privacypolicy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/score" element={<OpenPlatformScore />} />
+        <Route path="/oxai-upgrade" element={<LenderUpgradePortal />} />
+        <Route path="/ai/subscription-success" element={<AISubscriptionSuccess />} />
       </Routes>
     </BrowserRouter>
     </GoogleOAuthProvider>
