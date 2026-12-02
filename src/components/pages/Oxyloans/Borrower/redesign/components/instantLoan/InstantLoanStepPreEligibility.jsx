@@ -388,7 +388,7 @@ const InstantLoanStepPreEligibility = ({
             </h1>
 
             <p className="text-white text-opacity-90 small mb-3" style={{ maxWidth: "560px" }}>
-              Based on your monthly salary at <strong>{profileData.companyName || "SRS Fintech Labs Pvt Ltd"}</strong>. Zero paperwork, zero collateral, instant disbursal upon credit bureau underwriting.
+              Based on your monthly salary at <strong>{profileData.companyName || "Not Provided"}</strong>. Zero paperwork, zero collateral, instant disbursal upon credit bureau underwriting.
             </p>
 
             <div className="d-flex flex-wrap gap-2">

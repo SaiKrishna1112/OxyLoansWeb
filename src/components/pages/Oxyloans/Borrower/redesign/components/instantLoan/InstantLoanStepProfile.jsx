@@ -294,8 +294,21 @@ const InstantLoanStepProfile = ({
         pinCode: formData.pincode,
       });
 
-      if (!saveResult.success && saveResult.error && !saveResult.isMock) {
-        throw new Error(saveResult.error);
+      if (!saveResult || !saveResult.success) {
+        const errorText =
+          saveResult?.data?.errorMessage ||
+          saveResult?.data?.message ||
+          saveResult?.error ||
+          "Failed to save personal details. Please verify your entries.";
+        setErrorMessage(errorText);
+        Swal.fire({
+          icon: "error",
+          title: "Save Failed",
+          text: errorText,
+          confirmButtonColor: "#006242",
+        });
+        setIsSubmitting(false);
+        return;
       }
 
       // After saving the profile, hit savingGoogleCordinates API

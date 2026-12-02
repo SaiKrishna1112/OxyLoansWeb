@@ -1,0 +1,184 @@
+.oxy-preview-root .oxy-film-lab-mount {
+  min-width: 0;
+}
+.oxy-preview-root .oxy-film-lab {
+  min-width: 0;
+  width: 100%;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  color: #fcfaf0;
+  font-family: inherit;
+  text-align: left;
+}
+.oxy-film-lab .oxy-film-lab-picture {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.76;
+  overflow: hidden;
+}
+.oxy-film-lab .oxy-film-lab-backdrop,
+.oxy-film-lab .oxy-film-lab-canvas,
+.oxy-film-lab .oxy-film-lab-still {
+  position: absolute;
+  inset: 0;
+}
+.oxy-film-lab .oxy-film-lab-backdrop {
+  background: radial-gradient(
+    ellipse at 55% 62%,
+    #70ae7d4d 0%,
+    #438a7014 45%,
+    transparent 71%
+  );
+}
+.oxy-film-lab--short .oxy-film-lab-backdrop {
+  background:
+    radial-gradient(ellipse at 36% 68%, #d9a86438, transparent 63%),
+    radial-gradient(ellipse at 77% 36%, #568f9b36, transparent 55%);
+}
+.oxy-film-lab--mobile .oxy-film-lab-backdrop {
+  background: radial-gradient(ellipse at 50% 64%, #8fddc052, transparent 66%);
+}
+.oxy-film-lab canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.oxy-film-lab .oxy-film-lab-canvas video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+.oxy-film-lab .oxy-film-lab-canvas video[hidden] {
+  display: none;
+}
+.oxy-film-lab .oxy-film-lab-canvas canvas {
+  position: absolute;
+  inset: 0;
+}
+.oxy-film-lab--mobile canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.oxy-film-lab--mobile canvas:active {
+  cursor: grabbing;
+}
+.oxy-film-lab .oxy-film-lab-still {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  pointer-events: none;
+}
+.oxy-film-lab-still img {
+  width: auto;
+  height: 70%;
+  object-fit: contain;
+}
+.oxy-film-lab-still img:nth-child(2) {
+  max-width: 24%;
+  height: auto;
+}
+.oxy-film-lab .oxy-film-lab-caption {
+  display: grid;
+  gap: 3px;
+  padding: 0 4px 11px;
+  min-height: 61px;
+  align-content: end;
+}
+.oxy-film-lab-caption strong {
+  color: #fcf7e7;
+  font:
+    500 clamp(21px, 2.05vw, 31px)/1.15 Georgia,
+    serif;
+}
+.oxy-film-lab-caption span {
+  font-size: clamp(12px, 0.92vw, 15px);
+  line-height: 1.45;
+  color: #e1eee3;
+}
+.oxy-film-lab .oxy-film-lab-track {
+  height: 2px;
+  background: #cfe3c044;
+  margin: 0 4px;
+}
+.oxy-film-lab-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #83c8a3, #daf487);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.oxy-film-lab .oxy-film-lab-controls,
+.oxy-film-lab .oxy-film-lab-chapters,
+.oxy-film-lab .oxy-film-lab-angles {
+  display: flex;
+  align-items: center;
+}
+.oxy-film-lab-controls {
+  gap: 5px;
+  padding-top: 4px;
+}
+.oxy-film-lab-chapters {
+  flex: 1;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.oxy-preview-root .oxy-film-lab-controls button {
+  min-height: 40px;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #d2e2d8;
+  box-shadow: none;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: clamp(11px, 0.83vw, 13px);
+  line-height: 1.2;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.oxy-preview-root .oxy-film-lab-controls button[aria-pressed="true"],
+.oxy-preview-root .oxy-film-lab-controls button:hover {
+  color: #d8fb8c;
+}
+.oxy-preview-root .oxy-film-lab-controls button:focus-visible {
+  outline: 2px solid #d7f68b;
+  outline-offset: 0;
+}
+.oxy-preview-root .oxy-film-lab-controls .oxy-film-lab-play {
+  width: 34px;
+  flex: none;
+}
+.oxy-preview-root .oxy-film-lab-angles button {
+  font-size: 19px;
+  width: 28px;
+}
+@media (max-width: 600px) {
+  .oxy-preview-root .oxy-film-lab {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .oxy-film-lab .oxy-film-lab-caption {
+    min-height: 74px;
+  }
+  .oxy-film-lab .oxy-film-lab-chapters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .oxy-preview-root .oxy-film-lab-controls button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .oxy-film-lab .oxy-film-lab-angles {
+    flex-direction: column;
+  }
+  .oxy-preview-root .oxy-film-lab-angles button {
+    font-size: 18px;
+  }
+}

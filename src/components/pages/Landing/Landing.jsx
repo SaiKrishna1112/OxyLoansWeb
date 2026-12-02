@@ -86,6 +86,7 @@ const Landing = () => {
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace("#", "");
+      if (id === "fair-practices-code") setDisclosureModal("Fair Practices Code");
       const timer = setTimeout(() => {
         const el = document.getElementById(id);
         if (el) {
@@ -408,7 +409,7 @@ const Landing = () => {
                     TRANSPARENCY AND DISCLOSURE
                   </Link>
                   <span>|</span>
-                  <a
+                  <a id="fair-practices-code" href="#fair-practices-code"
                     onClick={(e) => {
                       e.preventDefault();
                       setDisclosureModal("Fair Practices Code");

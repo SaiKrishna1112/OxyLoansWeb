@@ -1,0 +1,51 @@
+export const processSteps = {
+  overview: {
+    category: "OxyLoans P2P lending",
+    title: "Two sides of a loan",
+    subtitle: "From a request to an agreement",
+    description: "A borrower describes a funding need. A lender reviews the information and decides whether to make an offer.",
+    points: ["The platform facilitates matching and documentation.", "Both parties review the terms.", "Lenders bear the risk of missed repayments."],
+  },
+  "lender-partner": {
+    category: "Lender journey",
+    title: "Set up your lender profile",
+    subtitle: "Start with identity and bank verification",
+    description: "Register as a lender and complete the information requested for your account.",
+    points: ["Prepare your identification documents.", "Provide the requested financial details.", "Read the risk disclosures before participating."],
+  },
+  "lender-reviews": {
+    category: "Lender journey",
+    title: "Review a borrower request",
+    subtitle: "Understand the information behind an offer",
+    description: "Consider the requested amount, credit assessment and repayment period together.",
+    points: ["Review the borrower information provided.", "Consider how a late payment or default would affect you.", "Decide whether to make an offer."],
+  },
+  "lender-negotiate": {
+    category: "Lender journey",
+    title: "Evaluate the terms",
+    subtitle: "Read the agreement before committing",
+    description: "Check the proposed rate, fees and schedule against your own circumstances.",
+    points: ["Review the amount and duration.", "Read the agreement and disclosures.", "Track payments actually received."],
+  },
+  "borrower-main": {
+    category: "Borrower journey",
+    title: "Prepare your borrower profile",
+    subtitle: "Help lenders understand your request",
+    description: "Complete registration and provide the identity, income and banking information requested.",
+    points: ["Check eligibility.", "Prepare the supporting documents.", "Consider what you can repay."],
+  },
+  "borrower-apply": {
+    category: "Borrower journey",
+    title: "Submit a loan request",
+    subtitle: "Explain the purpose and proposed term",
+    description: "Submit the requested amount and supporting details for assessment and consideration by lenders.",
+    points: ["Describe your funding need.", "Review the terms and applicable charges.", "Follow the status of your application."],
+  },
+  "borrower-offers": {
+    category: "Borrower journey",
+    title: "Review available offers",
+    subtitle: "Compare the full repayment commitment",
+    description: "If you receive an offer, review the interest rate, charges and repayment dates before signing.",
+    points: ["Check the instalment schedule.", "Read and sign the agreed documents.", "Keep track of due dates after disbursement."],
+  },
+};

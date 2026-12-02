@@ -33,7 +33,7 @@ import manojImg from "../../../assets/img/lender/test_manoj.jpg";
 
 import "./LenderPage.css";
 
-const LenderPage = () => {
+const LenderPage = ({ introduction }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -144,7 +144,7 @@ const LenderPage = () => {
       />
 
       {/* 2. Top Hero Banner */}
-      <section className="oxy-lender-hero">
+      {introduction || <section className="oxy-lender-hero">
         <div className="oxy-lender-hero-inner">
           <div className="oxy-lender-badge-top">
             <FaChartLine className="badge-icon" />
@@ -168,7 +168,7 @@ const LenderPage = () => {
             </Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* 3. Main Overview & Video Section (borrower-video-wrap) */}
       <section className="borrower-video-wrap oxy-lender-overview-section">

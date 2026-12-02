@@ -510,51 +510,8 @@ export const saveLastVisitedUrl = (pathname, search = "") => {
  * @param {string|number|null} userId 
  * @returns {boolean}
  */
-export const isInstantLoanBorrower = (userId = null) => {
-  // 1. Persistent flow flag stored during registration or tester entry
-  if (
-    getItemSafely("localStorage", "oxy_flow_type") === "INSTANT_LOAN" ||
-    getItemSafely("sessionStorage", "oxy_flow_type") === "INSTANT_LOAN" ||
-    getItemSafely("localStorage", "isInstantLoanUser") === "true" ||
-    getItemSafely("sessionStorage", "isInstantLoanUser") === "true"
-  ) {
-    return true;
-  }
-
-  // 3. Dynamic check on current browser window URL (e.g. ?type=instant or ?flow=instant)
-  if (typeof window !== "undefined" && window.location) {
-    try {
-      const search = window.location.search || "";
-      const pathname = (window.location.pathname || "").toLowerCase();
-      const params = new URLSearchParams(search);
-      const flowParam = (
-        params.get("type") ||
-        params.get("flow") ||
-        params.get("flowType") ||
-        params.get("mode") ||
-        ""
-      ).toLowerCase();
-
-      if (
-        flowParam === "instant" ||
-        flowParam === "instant_loan" ||
-        flowParam === "instantloan" ||
-        flowParam === "instant-loan" ||
-        pathname.includes("instant-borrower") ||
-        pathname.includes("instant-loan") ||
-        pathname.includes("instant-register")
-      ) {
-        setItemSafely("localStorage", "oxy_flow_type", "INSTANT_LOAN");
-        setItemSafely("sessionStorage", "oxy_flow_type", "INSTANT_LOAN");
-        setItemSafely("localStorage", "isInstantLoanUser", "true");
-        setItemSafely("sessionStorage", "isInstantLoanUser", "true");
-        return true;
-      }
-    } catch (e) {
-      // ignore
-    }
-  }
-
+export const isInstantLoanBorrower = () => {
+  // Instant loan flow is currently disabled (untested) so borrowers always stay on the standard flow.
   return false;
 };
 

@@ -1340,3 +1340,11 @@
 .oxy-header-logout-btn:hover {
   color: #ef4444 !important;
 }
+
+/* Public pages share the landing navigation. The original account actions and
+   regulatory notice have their own row so they also fit on small screens. */
+.oxy-header-wrapper.oxy-public-navigation { background: #072b21; padding: 0; }
+.oxy-preview-chrome.oxy-original-navigation { background: transparent; }
+.oxy-preview-chrome.oxy-original-navigation .oxy-float-slot { height: 86px; }
+@media (max-width: 1050px) { .oxy-preview-chrome.oxy-original-navigation .oxy-float-slot { height: 76px; } }
+@media print { .oxy-header-wrapper.oxy-public-navigation { display: none; } }

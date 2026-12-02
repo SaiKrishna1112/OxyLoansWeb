@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { borrowerIdMappedToDealIdapi, handelsubmitdatafilter, regular_Api, withdrawriaseapipay } from "../../../HttpRequest/afterlogin";
 import Header from "../../../Header/Header";
 import "./InvoiceGrid.css";
+import "./RegularRunningDeal.css";
 import SideBar from "../../../SideBar/SideBar";
-import { Table, Pagination, Progress, message, Tag } from "antd";
+import { Table, Pagination } from "antd";
 import { withdrawriaseapi11 } from "../../Base UI Elements/SweetAlert";
 import Swal from "sweetalert2";
 import { error } from "jquery";
@@ -20,6 +21,10 @@ const RegularRunningDeal = () => {
   });
   const [borrowerview, setborrowerview] = useState([]); const [borrowerfilelink, setborrowerfilelik] = useState("")
   const [calcDeal, setCalcDeal] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [dealFilter, setDealFilter] = useState("ALL");
+  const [sortBy, setSortBy] = useState("DEFAULT");
+  const [copiedDealId, setCopiedDealId] = useState(null);
 
 
   const [borrowermodelopen, setborrowermodelopen] = useState(false)
@@ -105,19 +110,25 @@ const RegularRunningDeal = () => {
     const urldealname = urlparams.slice(1);
 
     const handleRegular = () => {
+      setIsLoading(true);
       const response = regular_Api(
         regular_runningDeal.dealtype,
         urldealname,
         regular_runningDeal.pageno
       );
 
-      response.then((data) => {
-        setRegularRunningDeal({
-          ...regular_runningDeal,
-          apidata: data.data,
-          paginationCount: data.data.totalCount,
+      response
+        .then((data) => {
+          setRegularRunningDeal((prev) => ({
+            ...prev,
+            apidata: data.data,
+            paginationCount: data.data.totalCount,
+          }));
+        })
+        .catch(() => {})
+        .finally(() => {
+          setIsLoading(false);
         });
-      });
     };
 
     handleRegular();
@@ -222,6 +233,51 @@ const RegularRunningDeal = () => {
 
   }
 
+  const rawDealsList =
+    regular_runningDeal.apidata?.listOfDealsInformationToLender || [];
+
+  const displayedDeals = useMemo(() => {
+    const q = searchinput.trim().toLowerCase();
+    let list = rawDealsList.filter((d) => {
+      if (dealFilter === "ATW" && d.withdrawStatus !== "YES") return false;
+      if (dealFilter === "OPEN" && d.feeStatusToParticipate === "Achieved")
+        return false;
+      if (dealFilter === "NEW" && d.dealCreatedType !== "NEW") return false;
+      if (!q) return true;
+      const haystack = `${d.dealId ?? ""} ${d.dealName ?? ""} ${
+        d.messageSentToLenders ?? ""
+      }`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (sortBy === "ROI_DESC") {
+      list = [...list].sort(
+        (a, b) => Number(b.rateOfInterest || 0) - Number(a.rateOfInterest || 0)
+      );
+    } else if (sortBy === "LIMIT_DESC") {
+      list = [...list].sort(
+        (a, b) =>
+          Number(b.remainingAmountToPaticipateInDeal || 0) -
+          Number(a.remainingAmountToPaticipateInDeal || 0)
+      );
+    } else if (sortBy === "TENURE_ASC") {
+      list = [...list].sort(
+        (a, b) => Number(a.duration || 0) - Number(b.duration || 0)
+      );
+    }
+    return list;
+  }, [rawDealsList, searchinput, dealFilter, sortBy]);
+
+  const handleCopyDealId = (dealId) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(String(dealId)).catch(() => {});
+    }
+    setCopiedDealId(dealId);
+    setTimeout(() => {
+      setCopiedDealId((prev) => (prev === dealId ? null : prev));
+    }, 1800);
+  };
+
 
 
 
@@ -246,331 +302,681 @@ const RegularRunningDeal = () => {
         {/* Sidebar */}
         <SideBar />
         {/* Page Wrapper */}
-        <div className="page-wrapper">
-          <div className="content container-fluid">
-            {/* Page Header */}
-            <div className="page-header">
-              <div className="row align-items-center">
-                <div className="col">
-                  <h3 className="page-title">Running Deals</h3>
-                  <ul className="breadcrumb">
-                    <li className="breadcrumb-item">
-                      <Link to="/dashboard">Dashboard</Link>
-                    </li>
-                    <li className="breadcrumb-item active">Running Deals </li>
-                  </ul>
+        <div className="page-wrapper rrd-page">
+          <div className="content container-fluid rrd-content">
+            {/* Page Header & Pagination */}
+            <div className="rrd-header-bar">
+              <div className="rrd-title-group">
+                <span className="rrd-title-icon" aria-hidden="true">
+                  <i className="fa-solid fa-chart-simple" />
+                </span>
+                <div className="rrd-title-text">
+                  <h3 className="rrd-page-title">Running Deals</h3>
+                  <p className="rrd-page-subtitle">
+                    View and participate in active lending deals.
+                  </p>
                 </div>
               </div>
-              <div className="button_class" style={{ display: 'flex', flexDirection: 'row', position: 'absolute', right: '1rem', flexWrap: 'wrap' }}>
-                <Link to="/todaydeal">
-                  <Tag style={{ height: '1.8rem', display: 'flex', alignItems: 'center' }} className="badge bg-info mx-2">Today
-                    Deals</Tag>
-                </Link>
-                <Link to="/myRunningDeals">
-                  <Tag style={{ height: '1.8rem', display: 'flex', alignItems: 'center', backgroundColor: '#008f64', }} className="badge bg-success-dark mx-2">My Participated Deals</Tag>
-                </Link>
-                <Link to="/myclosedDeals">
-                  <Tag style={{ height: '1.8rem', display: 'flex', alignItems: 'center' }} className="badge bg-success mx-2">Get My Closed Deals</Tag>
-                </Link></div>
-            </div>
 
-
-
-            {/* Invoice Header */}
-
-            <div className="card report-card">
-              {/* <div className="card-body h-10">
-                <div className="row">
-                  <Link
-                    to="/myRunningDeals"
-                    className="btn btn-success col-lg-3 col-sm-6  mx-lg-2"
-                  >
-                    <i className="fa fa-user mx-1"></i> My Participated Deals
+              <div className="rrd-header-actions">
+                <div className="rrd-quick-links">
+                  <Link to="/todaydeal" className="rrd-quick-pill">
+                    Today Deals
+                  </Link>
+                  <Link to="/myRunningDeals" className="rrd-quick-pill is-emerald">
+                    My Participated Deals
+                  </Link>
+                  <Link to="/myclosedDeals" className="rrd-quick-pill">
+                    Closed Deals
                   </Link>
                 </div>
-              </div> */}
+
+                <div className="rrd-pagination-wrap">
+                  <Pagination
+                    defaultCurrent={1}
+                    total={regular_runningDeal.paginationCount}
+                    onChange={changepagination}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div class="col-md-3">
+            {borrowermodelopen && (
+              <>
+                <Borrowermodel
+                  data={borrowerview}
+                  hidefun={statementHideProps1}
+                />
+              </>
+            )}
 
-              {/* <input type="text" id="inputPassword6" class="form-control" aria-describedby="passwordHelpInline" name="inputserach" placeholder="Enter the Deal Name..." onChange={handlechange} /> */}
-
-              {/* <div class="input-group mb-3">
-                <input type="text" class="form-control" id="inputPassword6" className="form-control" aria-describedby="passwordHelpInline" name="inputserach" placeholder="Enter the Deal Name..." onChange={handlechange} />
-
-                <button class="btn btn-outline-secondary" type="button" id="button-addon2" onClick={() => handlesubmitfilterdeal(searchinput)}>   Search</button>
-              </div> */}
-
-
-
-            </div>
-            <div className="pangnation">
-              <Pagination
-                defaultCurrent={1}
-                total={regular_runningDeal.paginationCount}
-                className="pull-right"
-                onChange={changepagination}
-              />
-            </div>
-
-            {borrowermodelopen && <>
-
-              <Borrowermodel data={borrowerview} hidefun={statementHideProps1} /></>}
+            {isLoading && !regular_runningDeal.apidata && (
+              <div className="rrd-deals-list" aria-busy="true" aria-label="Loading running deals">
+                {[0, 1].map((n) => (
+                  <div className="rrd-skeleton-card" key={n}>
+                    <div className="rrd-skel-grid">
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                    </div>
+                    <div className="rrd-skel-bar" />
+                    <div className="rrd-skel-grid">
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                      <div className="rrd-skel-box" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {regular_runningDeal.apidata?.listOfDealsInformationToLender && (
               <>
                 {regular_runningDeal.apidata.listOfDealsInformationToLender
                   .length > 0 ? (
-                  regular_runningDeal.apidata.listOfDealsInformationToLender.map(
-                    (data, index) => (
-                      <div className="row" key={index}>
-                        <div className="col-sm-12 col-lg-12 col-xl-12 col-12 my-lg-2">
-                          <div className="card invoices-grid-card w-100 h-25">
-                            <div className="card-header row">
-                              <Link
-                                to="#"
-                                className="invoice-grid-link col-sm-12 col-lg-2"
-                              >
-                                Deal Id: {data.dealId}
-                              </Link>
-                              <Link
-                                to="#"
-                                className="invoice-grid-link col-sm-12 col-lg-3"
-                              >
-                                Deal Name: {data.dealName}
-                              </Link>
+                  <>
+                    {/* Search, Filter Chips & Sort Toolbar */}
+                    <div className="rrd-toolbar">
+                      <div className="rrd-search-box">
+                        <i
+                          className="fa-solid fa-magnifying-glass rrd-search-icon"
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="search"
+                          className="rrd-search-input"
+                          placeholder="Search by Deal ID, Deal Name, or comments..."
+                          aria-label="Search running deals"
+                          value={searchinput}
+                          onChange={handlechange}
+                        />
+                        {searchinput && (
+                          <button
+                            type="button"
+                            className="rrd-search-clear"
+                            aria-label="Clear search"
+                            onClick={() => setinputserach("")}
+                          >
+                            <i className="fa-solid fa-xmark" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
 
-                              <div className="col-sm-12 col-lg-2">
+                      <div
+                        className="rrd-filter-chips"
+                        role="group"
+                        aria-label="Filter deals"
+                      >
+                        {[
+                          { id: "ALL", label: "All Deals" },
+                          { id: "OPEN", label: "Open" },
+                          { id: "ATW", label: "ATW Enabled" },
+                          { id: "NEW", label: "New Lender" },
+                        ].map((chip) => (
+                          <button
+                            key={chip.id}
+                            type="button"
+                            className={`rrd-chip ${
+                              dealFilter === chip.id ? "is-active" : ""
+                            }`}
+                            aria-pressed={dealFilter === chip.id}
+                            onClick={() => setDealFilter(chip.id)}
+                          >
+                            {chip.label}
+                          </button>
+                        ))}
+                      </div>
 
-                                {data.repaymentType === "YEARLY" && (
-                                  <>ROI: {(data.rateOfInterest * 12).toFixed(2)} % P.A</>
-                                )}
-                                {data.repaymentType === "MONTHLY" && <> ROI : {data.rateOfInterest} % P.M</>}
-                                {data.repaymentType === "PERDAY" && <> ROI : {(data.rateOfInterest).toFixed(2)} % P.D</>}
-                              </div>
-                              <div className="col-sm-12 col-lg-2">
-                                Tenure : {data.duration} {data.repaymentType == "PERDAY"? data.duration > 1 ? "Days" : "Day" : data.duration > 1 ? "Months" : "Month"}
-                              </div>
-                              <div className="col-auto col-lg-3">
-                                Deal Value : INR {data.dealAmount.toLocaleString("en-IN")}
-                              </div>
-                              {/* <div>Status : Open</div> */}
-                            </div>
-                            <div className="card-middle row">
-                              <div className="col-sm-12 col-lg-6">
-                                <h6>
-                                  Deal Opened Time :{" "}
-                                  {data.fundsAcceptanceStartDate}
-                                </h6>
-                                <h6>
-                                  Deal Closing Time :{" "}
-                                  {data.fundsAcceptanceEndDate}
-                                </h6>
-                                <h6>
-                                  First Participation :{" "}
-                                  {data.firstParticipationDate}
-                                </h6>
-                              </div>
-                              <div className="col-sm-12 col-lg-6">
-                                <small>
-                                  <span className="fw-bold fs-6">
-                                    Comments :
+                      <div className="rrd-sort-wrap">
+                        <label
+                          htmlFor="rrd-sort-select"
+                          className="rrd-sort-label"
+                        >
+                          Sort:
+                        </label>
+                        <select
+                          id="rrd-sort-select"
+                          className="rrd-sort-select"
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value)}
+                        >
+                          <option value="DEFAULT">Default Order</option>
+                          <option value="ROI_DESC">Highest ROI</option>
+                          <option value="LIMIT_DESC">
+                            Most Available Limit
+                          </option>
+                          <option value="TENURE_ASC">Shortest Tenure</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {displayedDeals.length === 0 ? (
+                      <div className="rrd-empty-filter">
+                        <h5>No matching deals on this page</h5>
+                        <p className="mb-3">
+                          Try clearing your search text or filter selection.
+                        </p>
+                        <button
+                          type="button"
+                          className="rrd-chip is-active"
+                          onClick={() => {
+                            setinputserach("");
+                            setDealFilter("ALL");
+                            setSortBy("DEFAULT");
+                          }}
+                        >
+                          Reset filters
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="rrd-deals-list">
+                        {displayedDeals.map((data, index) => {
+                          const rawPct = (
+                            (data.totalPaticipatedAmount / data.dealAmount) *
+                            100
+                          ).toFixed(2);
+                          const clampedPct = Math.min(
+                            100,
+                            Math.max(0, Number(rawPct) || 0)
+                          );
+                          const isCopied = copiedDealId === data.dealId;
+
+                          return (
+                            <article
+                              className="rrd-deal-card"
+                              key={data.dealId || index}
+                            >
+                              {/* Top 4 Key Metric Tiles */}
+                              <div className="rrd-top-metrics">
+                                <div className="rrd-metric-tile">
+                                  <span
+                                    className="rrd-tile-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i className="fa-regular fa-file-lines" />
                                   </span>
-                                  {data.messageSentToLenders}
-                                </small>
+                                  <div className="rrd-tile-body">
+                                    <span className="rrd-tile-label">
+                                      Deal Id
+                                    </span>
+                                    <div className="rrd-tile-value-row">
+                                      <span className="rrd-tile-value">
+                                        {data.dealId}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        className={`rrd-copy-btn ${
+                                          isCopied ? "is-copied" : ""
+                                        }`}
+                                        aria-label={
+                                          isCopied
+                                            ? `Copied Deal ID ${data.dealId}`
+                                            : `Copy Deal ID ${data.dealId}`
+                                        }
+                                        title={
+                                          isCopied ? "Copied!" : "Copy Deal ID"
+                                        }
+                                        onClick={() =>
+                                          handleCopyDealId(data.dealId)
+                                        }
+                                      >
+                                        <i
+                                          className={`fa-solid ${
+                                            isCopied ? "fa-check" : "fa-copy"
+                                          }`}
+                                          aria-hidden="true"
+                                        />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
 
-                                <br></br>
-                                <small>
-                                  <span className="fw-bold fs-6">
+                                <div className="rrd-metric-tile is-wide">
+                                  <span
+                                    className="rrd-tile-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i className="fa-solid fa-layer-group" />
+                                  </span>
+                                  <div className="rrd-tile-body">
+                                    <span className="rrd-tile-label">
+                                      Deal Name
+                                    </span>
+                                    <span className="rrd-tile-value">
+                                      {data.dealName}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="rrd-metric-tile">
+                                  <span
+                                    className="rrd-tile-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i className="fa-solid fa-percent" />
+                                  </span>
+                                  <div className="rrd-tile-body">
+                                    <span className="rrd-tile-label">ROI</span>
+                                    <span className="rrd-tile-value">
+                                      {data.repaymentType === "YEARLY" && (
+                                        <>
+                                          {(data.rateOfInterest * 12).toFixed(
+                                            2
+                                          )}{" "}
+                                          % P.A
+                                        </>
+                                      )}
+                                      {data.repaymentType === "MONTHLY" && (
+                                        <>{data.rateOfInterest} % P.M</>
+                                      )}
+                                      {data.repaymentType === "PERDAY" && (
+                                        <>
+                                          {data.rateOfInterest.toFixed(2)} % P.D
+                                        </>
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="rrd-metric-tile">
+                                  <span
+                                    className="rrd-tile-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i className="fa-regular fa-calendar" />
+                                  </span>
+                                  <div className="rrd-tile-body">
+                                    <span className="rrd-tile-label">
+                                      Tenure
+                                    </span>
+                                    <span className="rrd-tile-value">
+                                      {data.duration}{" "}
+                                      {data.repaymentType == "PERDAY"
+                                        ? data.duration > 1
+                                          ? "Days"
+                                          : "Day"
+                                        : data.duration > 1
+                                        ? "Months"
+                                        : "Month"}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Deal Value Pill & Context Badges */}
+                              <div className="rrd-deal-value-row">
+                                <div className="rrd-deal-value-pill">
+                                  <span
+                                    className="rrd-deal-value-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i className="fa-solid fa-sack-dollar" />
+                                  </span>
+                                  <span>
+                                    Deal Value :{" "}
+                                    <strong>
+                                      INR{" "}
+                                      {data.dealAmount.toLocaleString("en-IN")}
+                                    </strong>
+                                  </span>
+                                </div>
+
+                                <div className="rrd-deal-badges">
+                                  {data.withdrawStatus == "YES" && (
+                                    <span className="rrd-tag-pill is-atw">
+                                      <i
+                                        className="fa-solid fa-bolt"
+                                        aria-hidden="true"
+                                      />
+                                      ATW Eligible
+                                    </span>
+                                  )}
+                                  {data.dealCreatedType === "NEW" && (
+                                    <span className="rrd-tag-pill is-new">
+                                      <i
+                                        className="fa-solid fa-user-plus"
+                                        aria-hidden="true"
+                                      />
+                                      New Lender Only
+                                    </span>
+                                  )}
+                                  {data.feeStatusToParticipate !== "Achieved" && (
+                                    <span className="rrd-tag-pill is-open">
+                                      <i
+                                        className="fa-solid fa-circle-check"
+                                        aria-hidden="true"
+                                      />
+                                      Open
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                            {/* Timing, Comments & Fee Status Panel */}
+                            <div className="rrd-details-panel">
+                              <div className="rrd-details-col">
+                                <div className="rrd-detail-line">
+                                  <i
+                                    className="fa-regular fa-calendar-check rrd-detail-icon"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="rrd-detail-key">
+                                    Deal Opened Time :
+                                  </span>
+                                  <span className="rrd-detail-val">
+                                    {data.fundsAcceptanceStartDate}
+                                  </span>
+                                </div>
+                                <div className="rrd-detail-line">
+                                  <i
+                                    className="fa-regular fa-calendar-xmark rrd-detail-icon"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="rrd-detail-key">
+                                    Deal Closing Time :
+                                  </span>
+                                  <span className="rrd-detail-val">
+                                    {data.fundsAcceptanceEndDate}
+                                  </span>
+                                </div>
+                                <div className="rrd-detail-line">
+                                  <i
+                                    className="fa-solid fa-users rrd-detail-icon"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="rrd-detail-key">
+                                    First Participation :
+                                  </span>
+                                  <span className="rrd-detail-val">
+                                    {data.firstParticipationDate}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="rrd-details-col is-right">
+                                <div className="rrd-detail-line">
+                                  <i
+                                    className="fa-regular fa-comment-dots rrd-detail-icon"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="rrd-detail-key">Comments :</span>
+                                  <span className="rrd-detail-val">
+                                    {data.messageSentToLenders}
+                                  </span>
+                                </div>
+                                <div className="rrd-detail-line">
+                                  <i
+                                    className="fa-solid fa-tag rrd-detail-icon"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="rrd-detail-key">
                                     Fee Status To Participate :
                                   </span>
-                                  {" "} {data.feeStatusToParticipate}
-                                </small>
-
-
-
-                              </div>
-                              <small>
-                                {data.feeStatusToParticipate === "Achieved" && <div class="alert alert-danger" role="alert">
-                                  <span className="fw-bold fs-10" style={{ color: 'black' }}>
-                                    <>This Deal is closed</>
+                                  <span className="rrd-detail-val">
+                                    {data.feeStatusToParticipate}
                                   </span>
-                                </div>}
-                                {" "}
-                              </small>
-                              <small>
-                                {data.dealCreatedType === "NEW" && <div class="alert alert-danger" role="alert">
-                                  <span className="fw-bold fs-10" style={{ color: 'black' }}>
-                                    <>This Deal is for only New Lender</>
-                                  </span>
-                                  {" "}
                                 </div>
-                                }
-                              </small>
+                              </div>
                             </div>
-                            <div className="card-body">
-                              <div className="row col-12 align-items-center">
-                                <Progress
-                                  percent={(
-                                    (data.totalPaticipatedAmount /
-                                      data.dealAmount) *
-                                    100
-                                  ).toFixed(2)}
-                                  size={"default"}
-                                />
-                              </div>
-                              <div className="row align-items-center">
-                                <div className="col-sm-6 col-lg-2">
-                                  <span>Available Limit</span>
-                                  <h6 className="mb-0">
-                                    INR {data.remainingAmountToPaticipateInDeal.toLocaleString("en-IN")}
-                                  </h6>
-                                </div>
-                                <div className="col-sm-6 col-lg-2">
-                                  <span>Min Amount</span>
-                                  <h6 className="mb-0">
-                                    INR {data.minimumAmountInDeal.toLocaleString("en-IN")}
-                                  </h6>
-                                </div>
-                                <div className="col-sm-6 col-lg-2">
-                                  <span>Max Amount</span>
-                                  <h6 className="mb-0">
-                                    INR {data.lenderPaticipationLimit.toLocaleString("en-IN")}
-                                  </h6>
-                                </div>
-                                <div className="col-sm-6 col-lg-2">
-                                  <span>ATW</span>
-                                  <h6 className="mb-0">
-                                    {data.withdrawStatus}
-                                  </h6>
-                                </div>
 
-                                {data.withdrawStatus == "YES" && (
-                                  <div className="col-sm-6 col-lg-2">
-                                    <span>ATW ROI</span>
-                                    <h6 className="mb-0">
-                                      {data.roiForWithdraw} %
-                                    </h6>
+                            {/* Conditional Status Alerts (Preserved Verbatim) */}
+                            {(data.feeStatusToParticipate === "Achieved" ||
+                              data.dealCreatedType === "NEW") && (
+                              <div className="rrd-alerts-wrap">
+                                {data.feeStatusToParticipate === "Achieved" && (
+                                  <div className="rrd-alert-banner" role="alert">
+                                    <i
+                                      className="fa-solid fa-circle-info"
+                                      aria-hidden="true"
+                                    />
+                                    <span>This Deal is closed</span>
                                   </div>
                                 )}
+                                {data.dealCreatedType === "NEW" && (
+                                  <div className="rrd-alert-banner" role="alert">
+                                    <i
+                                      className="fa-solid fa-user-plus"
+                                      aria-hidden="true"
+                                    />
+                                    <span>This Deal is for only New Lender</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
 
-                                <div className="col-sm-6 col-lg-3">
-                                  <span>Deal Status</span>
-                                  <h6 className="mb-0">{data.fundingStatus}</h6>
+                            {/* Participation Progress Bar */}
+                            <div className="rrd-progress-wrap">
+                              <div className="rrd-progress-row">
+                                <span className="rrd-progress-label">
+                                  Participation Progress
+                                </span>
+                                <div
+                                  className="rrd-progress-track"
+                                  role="progressbar"
+                                  aria-label="Participation Progress"
+                                  aria-valuenow={clampedPct}
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                >
+                                  <div
+                                    className="rrd-progress-fill"
+                                    style={{ width: `${clampedPct}%` }}
+                                  />
+                                </div>
+                                <span className="rrd-progress-pct">{rawPct}%</span>
+                              </div>
+                              <div className="rrd-progress-meta">
+                                <strong>
+                                  INR{" "}
+                                  {(
+                                    data.totalPaticipatedAmount || 0
+                                  ).toLocaleString("en-IN")}
+                                </strong>{" "}
+                                participated of{" "}
+                                <strong>
+                                  INR {data.dealAmount.toLocaleString("en-IN")}
+                                </strong>
+                              </div>
+                            </div>
+
+                            {/* Sub-Metrics Strip */}
+                            <div className="rrd-sub-metrics">
+                              <div className="rrd-sub-tile">
+                                <span className="rrd-sub-icon" aria-hidden="true">
+                                  <i className="fa-solid fa-coins" />
+                                </span>
+                                <div className="rrd-tile-body">
+                                  <span className="rrd-sub-label">
+                                    Available Limit
+                                  </span>
+                                  <span className="rrd-sub-value">
+                                    INR{" "}
+                                    {data.remainingAmountToPaticipateInDeal.toLocaleString(
+                                      "en-IN"
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="rrd-sub-tile">
+                                <span className="rrd-sub-icon" aria-hidden="true">
+                                  <i className="fa-solid fa-layer-group" />
+                                </span>
+                                <div className="rrd-tile-body">
+                                  <span className="rrd-sub-label">Min Amount</span>
+                                  <span className="rrd-sub-value">
+                                    INR{" "}
+                                    {data.minimumAmountInDeal.toLocaleString("en-IN")}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="rrd-sub-tile">
+                                <span className="rrd-sub-icon" aria-hidden="true">
+                                  <i className="fa-solid fa-cubes" />
+                                </span>
+                                <div className="rrd-tile-body">
+                                  <span className="rrd-sub-label">Max Amount</span>
+                                  <span className="rrd-sub-value">
+                                    INR{" "}
+                                    {data.lenderPaticipationLimit.toLocaleString(
+                                      "en-IN"
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="rrd-sub-tile">
+                                <span className="rrd-sub-icon" aria-hidden="true">
+                                  <i className="fa-solid fa-right-left" />
+                                </span>
+                                <div className="rrd-tile-body">
+                                  <span className="rrd-sub-label">ATW</span>
+                                  <span className="rrd-sub-value">
+                                    {data.withdrawStatus}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {data.withdrawStatus == "YES" && (
+                                <div className="rrd-sub-tile">
+                                  <span className="rrd-sub-icon" aria-hidden="true">
+                                    <i className="fa-solid fa-percent" />
+                                  </span>
+                                  <div className="rrd-tile-body">
+                                    <span className="rrd-sub-label">ATW ROI</span>
+                                    <span className="rrd-sub-value">
+                                      {data.roiForWithdraw} %
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+
+                              <div className="rrd-sub-tile">
+                                <span className="rrd-sub-icon" aria-hidden="true">
+                                  <i className="fa-solid fa-shield-halved" />
+                                </span>
+                                <div className="rrd-tile-body">
+                                  <span className="rrd-sub-label">Deal Status</span>
+                                  <span className="rrd-sub-value is-status">
+                                    {data.fundingStatus}
+                                  </span>
                                 </div>
                               </div>
                             </div>
-                            <div className="card-footer">
-                              <div className="row align-items-center align-items-center1">
-                                <div className="col-auto">
 
-
-                                  {withdrawriaseapi.message === null ?
+                            {/* Action Buttons Footer (All Existing Conditions Preserved) */}
+                            <footer className="rrd-card-actions">
+                              {withdrawriaseapi.message === null ? (
+                                <>
+                                  {data.lenderPaticipateStatus && (
                                     <>
-                                      {/* <Link
-                                        to={`/participatedeal?dealId=${data.dealId}`}
-                                        className="badge bg-success-dark"
-                                      >
-
-                                        <i className="fa fa-forward mx-1"></i>
-                                        Participate
-                                      </Link> */}
-
-
-                                      {data.lenderPaticipateStatus && (
+                                      {data.dealCreatedType === "ANY" ? (
+                                        <Link
+                                          to={`/participatedeal?dealId=${data.dealId}`}
+                                          className="rrd-btn rrd-btn-participate"
+                                          disabled={data.lenderPaticipateStatus}
+                                        >
+                                          <i
+                                            className="fa fa-forward"
+                                            aria-hidden="true"
+                                          />
+                                          <span>Participate</span>
+                                        </Link>
+                                      ) : (
                                         <>
-                                          {" "}
-
-
-
-                                          {data.dealCreatedType === "ANY" ? <>
+                                          {groupName === "NewLender" ? (
                                             <Link
                                               to={`/participatedeal?dealId=${data.dealId}`}
-                                              className="btn btn-success"
+                                              className="rrd-btn rrd-btn-participate"
                                               disabled={data.lenderPaticipateStatus}
                                             >
-                                              <i className="fa fa-forward mx-1"></i>
-                                              Participate
+                                              <i
+                                                className="fa fa-forward"
+                                                aria-hidden="true"
+                                              />
+                                              <span>Participate</span>
                                             </Link>
-                                          </> : <>
-
-
-
-                                            {groupName === "NewLender" ? <>     <Link
-                                              to={`/participatedeal?dealId=${data.dealId}`}
-                                              className="btn btn-success"
-                                              disabled={data.lenderPaticipateStatus}
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              className="rrd-btn rrd-btn-participate is-disabled"
+                                              disabled
                                             >
-                                              <i className="fa fa-forward mx-1"></i>
-                                              Participate
-                                            </Link></> : <>
-                                              <button className="btn btn-success disabled">Participate</button>
-                                            </>}</>}
-
+                                              <span>Participate</span>
+                                            </button>
+                                          )}
                                         </>
                                       )}
                                     </>
-                                    : <>
-                                      {data.dealCreatedType === "NEW" ? <></> : <>                                       <button className="badge bg-success-dark" onClick={() => oncliclparticpated(data.dealId)}  >  <i className="fa fa-forward mx-1"></i>                     Participate</button></>}
-                                      {/* <button className="badge bg-success-dark" onClick={() => oncliclparticpated(data.dealId)}  >  <i className="fa fa-forward mx-1"></i>                     Participate</button> */}
-                                    </>}
-                                  {/* <Link
-                                    to={`/participatedeal?dealId=${data.dealId}`}
-                                    className="badge bg-success-dark"
-                                  >
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  {data.dealCreatedType === "NEW" ? (
+                                    <></>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="rrd-btn rrd-btn-participate"
+                                      onClick={() => oncliclparticpated(data.dealId)}
+                                    >
+                                      <i
+                                        className="fa fa-forward"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Participate</span>
+                                    </button>
+                                  )}
+                                </>
+                              )}
 
-                                    <i className="fa fa-forward mx-1"></i>
-                                    Participate
-                                  </Link> */}
-                                </div>
+                              {data.dealId >= 740 && (
+                                <button
+                                  type="button"
+                                  className="rrd-btn rrd-btn-secondary"
+                                  onClick={() =>
+                                    borrowerIdMappedToDealId(data.dealId)
+                                  }
+                                >
+                                  <i className="fa fa-eye" aria-hidden="true" />
+                                  <span>View Borrower Documents</span>
+                                </button>
+                              )}
 
+                              {data.dealId >= 740 && (
+                                <Link
+                                  className="rrd-btn rrd-btn-secondary"
+                                  to={data.dealLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <i className="fa fa-link" aria-hidden="true" />
+                                  <span>View Borrower Drive Link</span>
+                                </Link>
+                              )}
 
-                                {data.dealId >= 740 && <>     <div className="col-auto">
-                                  <span
-                                    type="button"
-                                    className="badge bg-primary-dark"
-                                    onClick={() => borrowerIdMappedToDealId(data.dealId)}
-                                  >
-                                    <i className="fa fa-eye"></i> View borrowers  documents
-                                  </span>
-                                </div></>}
-                                {data.dealId >= 740 && <>     <div className="col-auto">
-                                  <Link
-                                    type="button"
-                                    className="badge bg-primary-dark"
-                                    to={data.dealLink}
-                                    target="_blank"
-                                  >
-                                    <i className="fa fa-eye"></i> View borrowers drive link
-                                  </Link>
-                                </div></>}
-
-                                <div className="col-auto">
-                                  <button
-                                    onClick={() => setCalcDeal(data)}
-                                    style={{
-                                      background: "linear-gradient(135deg,#f59e0b,#d97706)",
-                                      color: "#fff",
-                                      border: "none",
-                                      borderRadius: 6,
-                                      padding: "4px 14px",
-                                      fontSize: 12,
-                                      fontWeight: 700,
-                                      cursor: "pointer",
-                                      boxShadow: "0 2px 6px rgba(217,119,6,0.35)",
-                                    }}
-                                  >
-                                    🧮 Calculate Returns
-                                  </button>
-                                </div>
-
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                              <button
+                                type="button"
+                                className="rrd-btn rrd-btn-calc"
+                                onClick={() => setCalcDeal(data)}
+                              >
+                                <i
+                                  className="fa-solid fa-calculator"
+                                  aria-hidden="true"
+                                />
+                                <span>Calculate Returns</span>
+                              </button>
+                            </footer>
+                          </article>
+                        );
+                      }
+                    )}
                       </div>
-                    )
-                  )
+                    )}
+                  </>
                 ) : (
                   <div className="card">
                     <Table

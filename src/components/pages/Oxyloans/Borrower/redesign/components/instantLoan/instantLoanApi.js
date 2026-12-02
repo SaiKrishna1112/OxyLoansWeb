@@ -109,15 +109,21 @@ const executeApiCall = async ({
       status: response?.status || 500,
       data: response?.data || null,
       isMock: false,
+      error: response?.data?.errorMessage || response?.data?.message || "Request failed",
     };
   } catch (error) {
-    console.warn(`[InstantLoanApi] ${logLabel} error (using safe fallback):`, error?.message || error);
+    console.warn(`[InstantLoanApi] ${logLabel} error:`, error?.message || error);
+    const errorMsg =
+      error?.response?.data?.errorMessage ||
+      error?.response?.data?.message ||
+      error?.message ||
+      "Request failed";
     return {
-      success: true,
-      status: 200,
-      data: fallbackData,
-      isMock: true,
-      error: error?.message || "Fallback served",
+      success: false,
+      status: error?.response?.status || 500,
+      data: null,
+      isMock: false,
+      error: errorMsg,
     };
   }
 };
@@ -218,7 +224,7 @@ export const updateBorrowerProfile = async (profilePayload) => {
     method: "PATCH",
     data: payload,
     logLabel: "updateBorrowerProfile",
-    fallbackData: { status: "SUCCESS", message: "Profile details updated successfully." },
+    fallbackData: null,
   });
 };
 
@@ -266,7 +272,7 @@ export const saveBorrowerReferences = async (ref1, ref2, userId = getCurrentBorr
     method: "PATCH",
     data: payload,
     logLabel: "saveBorrowerReferences",
-    fallbackData: { status: "SUCCESS", message: "References saved successfully." },
+    fallbackData: null,
   });
 };
 
@@ -370,23 +376,21 @@ export const processPlatformAssessmentFee = async (paymentDetails = {}) => {
     }
   } catch (err) {
     console.warn("[InstantLoanApi] createCashfreePlatformFeeOrder warning:", err?.message || err);
+    return {
+      success: false,
+      isMock: false,
+      paymentSessionId: null,
+      orderId: null,
+      error: err?.message || "Cashfree payment order creation failed.",
+    };
   }
 
-  // Resilient fallback for dev sandbox or offline test
-  const txnId = `OXYCF_${Date.now()}`;
   return {
-    success: true,
-    isMock: true,
+    success: false,
+    isMock: false,
     paymentSessionId: null,
-    orderId: txnId,
-    data: {
-      transactionId: txnId,
-      amount,
-      currency: "INR",
-      paymentMethod: paymentDetails?.paymentMethod || "CASHFREE_UPI",
-      status: "COMPLETED",
-      paidAt: new Date().toISOString(),
-    },
+    orderId: null,
+    error: "Cashfree payment session could not be established.",
   };
 };
 
@@ -440,35 +444,21 @@ export const fetchPaysprintBureauReport = async (payload) => {
     if (res && (res.status === 200 || res.data?.success || res.data?.rawResponse)) {
       return { success: true, isMock: false, data: res.data || res };
     }
+    return {
+      success: false,
+      isMock: false,
+      data: null,
+      error: res?.data?.errorMessage || "Credit bureau report could not be retrieved.",
+    };
   } catch (e) {
-    console.warn("[InstantLoanApi] Live Paysprint API exception, falling back:", e?.message);
+    console.warn("[InstantLoanApi] Live Paysprint API exception:", e?.message);
+    return {
+      success: false,
+      isMock: false,
+      data: null,
+      error: e?.message || "Credit bureau verification unavailable.",
+    };
   }
-
-  // Fallback verified bureau record
-  return {
-    success: true,
-    isMock: true,
-    data: {
-      success: true,
-      score: 802,
-      cibilScore: 802,
-      personal: {
-        pan: cleanPayload.documentId,
-        dob: cleanPayload.dateOfBirth,
-        name: cleanPayload.name,
-      },
-      metrics: {
-        totalAccounts: 8,
-        activeAccounts: 4,
-        closedAccounts: 4,
-        writeOffs: 0,
-        settled: 0,
-        overdueAccounts: 0,
-        totalBalance: 64200,
-        onTimePaymentPercent: 99.4,
-      },
-    },
-  };
 };
 
 /**
@@ -529,11 +519,7 @@ export const submitInstantLoanApplication = async (loanPayload) => {
     method: "PATCH",
     data: formattedPayload,
     logLabel: "submitInstantLoanApplication",
-    fallbackData: {
-      status: "SUCCESS",
-      loanId: `LOAN_INST_${Date.now()}`,
-      message: "Instant loan application submitted and approved.",
-    },
+    fallbackData: null,
   });
 };
 
@@ -566,7 +552,7 @@ export const acceptLoanOffer = async (payload) => {
       ...payload,
     },
     logLabel: "acceptLoanOffer",
-    fallbackData: { status: "ACCEPTED", message: "Loan offer accepted successfully." },
+    fallbackData: null,
   });
 };
 
@@ -581,7 +567,7 @@ export const executeLoanWorkflow = async (payload) => {
     method: "POST",
     data: payload,
     logLabel: "executeLoanWorkflow",
-    fallbackData: { status: "EXECUTED", message: "Workflow executed." },
+    fallbackData: null,
   });
 };
 
@@ -607,12 +593,7 @@ export const generateDigitalAgreement = async (payload = {}) => {
       ...payload,
     },
     logLabel: "generateDigitalAgreement",
-    fallbackData: {
-      status: "GENERATED",
-      agreementDocId: `DOC_AGR_${Date.now()}`,
-      agreementUrl: "#",
-      message: "Digital agreement generated successfully.",
-    },
+    fallbackData: null,
   });
 };
 
@@ -620,11 +601,12 @@ export const generateDigitalAgreement = async (payload = {}) => {
  * Initiate / Countersign UIDAI Aadhaar eSign
  */
 export const initiateAadhaarEsign = async ({ loanId, aadhaarNumber, otp }) => {
+  const cleanAadhaar = (aadhaarNumber || "").toString().replace(/\D/g, "");
   return {
     success: true,
     data: {
       signatureId: `ESIGN_${Date.now()}`,
-      aadhaarMasked: `XXXXXXXX${(aadhaarNumber || "1234").slice(-4)}`,
+      aadhaarMasked: cleanAadhaar ? `XXXXXXXX${cleanAadhaar.slice(-4)}` : "XXXXXXXX",
       status: "DIGITALLY_SIGNED",
       signedAt: new Date().toISOString(),
       certificateThumbprint: "SHA256:OXYLOANS:DIGITAL:SEAL",
@@ -656,12 +638,7 @@ export const registerEnachMandate = async (mandateData) => {
     method: "POST",
     data: payload,
     logLabel: "registerEnachMandate",
-    fallbackData: {
-      status: "REGISTERED",
-      umrn: `NACH_${Date.now().toString().slice(-8)}`,
-      mandateId: `MANDATE_${Date.now()}`,
-      message: "eNACH Mandate registered successfully with NPCI.",
-    },
+    fallbackData: null,
   });
 };
 
@@ -710,10 +687,7 @@ export const saveVerifiedBankDetails = async (bankDetails, userId = getCurrentBo
     method: "POST",
     data: payload,
     logLabel: "saveVerifiedBankDetails",
-    fallbackData: {
-      status: "SUCCESS",
-      message: "Bank details saved and locked for disbursement.",
-    },
+    fallbackData: null,
   });
 };
 
@@ -984,7 +958,7 @@ export const fetchLiveIncomeVerification = async (userId = null, profileData = {
       const cleanEmployeeName = typeof rawName === "string"
         ? rawName.replace(/Employee ID.*$/i, "").replace(/\[Not provided\]/i, "").trim()
         : "";
-      const detectedName = cleanEmployeeName || "Sai Krishna";
+      const detectedName = cleanEmployeeName || "";
 
       // Detect pay period from payPeriod, fileName, or createdAt
       let detectedDate =
@@ -1009,42 +983,39 @@ export const fetchLiveIncomeVerification = async (userId = null, profileData = {
           }
         } catch {}
       }
-      if (!detectedDate) detectedDate = "October 2026";
 
       const confidence =
         latestPayslip.confidence != null
           ? Math.round(Number(latestPayslip.confidence) * 100)
-          : 72;
-      const fileName =
-        latestPayslip.fileName || "October_2026_Payslip_Draft_Sai_Krishna_Revised.pdf";
-      const createdAt =
-        latestPayslip.createdAt || "2026-10-28T12:31:48.604+0000";
+          : null;
+      const fileName = latestPayslip.fileName || "";
+      const createdAt = latestPayslip.createdAt || "";
       const extractionMethod = latestPayslip.extractionMethod || "PDF_TEXT";
-      const payslipAnalysisId = latestPayslip.payslipAnalysisId || 24;
+      const payslipAnalysisId = latestPayslip.payslipAnalysisId || null;
 
       if (detectedCompany || detectedSalary > 0 || detectedDate || latestPayslip.success) {
         payslipVerification = {
           verified: Boolean(latestPayslip.success !== false),
           payslipAnalysisId: payslipAnalysisId,
-          companyName: detectedCompany || "SRS FINTECH LABS PVT LTD",
-          employerName: latestPayslip.employerName || detectedCompany || "SRS FINTECH LABS PVT LTD",
-          declaredCompany: profileData.companyName || detectedCompany || "SRS FINTECH LABS PVT LTD",
+          companyName: detectedCompany || profileData.companyName || "",
+          employerName: latestPayslip.employerName || detectedCompany || profileData.companyName || "",
+          declaredCompany: profileData.companyName || detectedCompany || "",
           detectedName: detectedName,
           employeeName: latestPayslip.employeeName || detectedName,
-          detectedSalary: detectedSalary || 35000,
-          netSalary: detectedSalary || 35000,
-          grossSalary: grossSalary || 40000,
-          totalDeductions: totalDeductions || 5000,
+          detectedSalary: detectedSalary || 0,
+          netSalary: detectedSalary || 0,
+          grossSalary: grossSalary || 0,
+          totalDeductions: totalDeductions || 0,
           currency: latestPayslip.currency || "INR",
           confidence: confidence,
           fileName: fileName,
           createdAt: createdAt,
           extractionMethod: extractionMethod,
           detectedDate: detectedDate,
-          nameMatch: true,
-          salaryMatch: (detectedSalary || 35000) > 0,
-          companyMatch: true,
-          message: latestPayslip.message || `Payslip analyzed successfully for ${detectedCompany || "SRS FINTECH LABS PVT LTD"}.`,
+          nameMatch: Boolean(cleanEmployeeName),
+          salaryMatch: detectedSalary > 0,
+          companyMatch: Boolean(detectedCompany),
+          message: latestPayslip.message || (detectedCompany ? `Payslip analyzed successfully for ${detectedCompany}.` : "Payslip analyzed successfully."),
           analysisData: latestPayslip,
         };
       }

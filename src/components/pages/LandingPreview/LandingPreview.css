@@ -1,0 +1,2069 @@
+/* ==========================================================================
+   OXYLOANS LANDING PREVIEW — MASTER STYLESHEET
+   Crafted with 30+ years engineering mindset: 60fps GPU acceleration,
+   fluid typography, mathematical spring physics, and luxury editorial design.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap');
+
+:root {
+  --oxy-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --oxy-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  /* Color Palette matching Reference Mockup */
+  --oxy-paper: #FAF7F0;
+  --oxy-paper-card: #FFFFFF;
+  --oxy-ink: #11231D;
+  --oxy-muted: #536C62;
+  --oxy-subtle-border: rgba(17, 35, 29, 0.12);
+
+  /* Deep Forest Emerald Theme */
+  --oxy-forest-dark: #05231A;
+  --oxy-forest-base: #062E23;
+  --oxy-forest-mid: #0B4534;
+  --oxy-forest-card: #0D3E30;
+
+  /* Accent Lime */
+  --oxy-lime: #D2F442;
+  --oxy-lime-glow: rgba(210, 244, 66, 0.35);
+
+  /* Soft Pastel Tints */
+  --oxy-mint-bg: #EAF5EE;
+  --oxy-mint-border: rgba(43, 107, 86, 0.16);
+  --oxy-lavender-bg: #EDF1FA;
+  --oxy-lavender-border: rgba(112, 65, 239, 0.14);
+  --oxy-purple-soft: #F0EEFB;
+  --oxy-purple-accent: #7041EF;
+
+  --oxy-shadow-sm: 0 4px 12px rgba(17, 35, 29, 0.04);
+  --oxy-shadow-md: 0 12px 30px rgba(17, 35, 29, 0.08);
+  --oxy-shadow-lg: 0 24px 50px rgba(17, 35, 29, 0.12);
+  --oxy-shadow-3d: 0 35px 70px -15px rgba(0, 0, 0, 0.35);
+}
+
+/* Base resets scoped to .oxy-preview-root */
+.oxy-preview-root {
+  background-color: var(--oxy-paper);
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.oxy-preview-root * {
+  box-sizing: border-box;
+}
+
+.oxy-preview-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.oxy-preview-container {
+  margin: 0 auto;
+  max-width: 1220px;
+  padding-left: 24px;
+  padding-right: 24px;
+  width: 100%;
+}
+
+/* Reading Progress Bar */
+.oxy-scroll-progress-bar {
+  background: linear-gradient(90deg, #2B6B56, var(--oxy-lime));
+  height: 3px;
+  left: 0;
+  position: fixed;
+  top: 0;
+  transform-origin: left center;
+  width: 100%;
+  z-index: 9999;
+}
+
+/* ==========================================================================
+   NAVIGATION BAR
+   ========================================================================== */
+.oxy-nav {
+  align-items: center;
+  background: var(--oxy-paper);
+  border-bottom: 1px solid var(--oxy-subtle-border);
+  display: flex;
+  height: 82px;
+  left: 0;
+  position: sticky;
+  top: 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+  width: 100%;
+  z-index: 1000;
+}
+
+.oxy-nav.is-scrolled {
+  backdrop-filter: blur(14px);
+  background: rgba(250, 247, 240, 0.94);
+  box-shadow: 0 10px 30px rgba(17, 35, 29, 0.06);
+}
+
+.oxy-nav-inner {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.oxy-brand-logo {
+  align-items: center;
+  display: inline-flex;
+}
+
+.oxy-brand-logo img {
+  display: block;
+  height: auto;
+  max-height: 42px;
+  width: 145px;
+}
+
+.oxy-nav-menu {
+  align-items: center;
+  display: flex;
+  gap: 32px;
+}
+
+.oxy-nav-link {
+  align-items: center;
+  color: var(--oxy-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 5px;
+  letter-spacing: -0.01em;
+  opacity: 0.88;
+  position: relative;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.oxy-nav-link:hover {
+  color: var(--oxy-forest-mid);
+  opacity: 1;
+}
+
+.oxy-nav-link.active::after {
+  background: var(--oxy-forest-mid);
+  border-radius: 2px;
+  bottom: -6px;
+  content: '';
+  height: 2px;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.oxy-dropdown-wrap {
+  position: relative;
+}
+
+.oxy-dropdown-menu {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 35, 29, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(17, 35, 29, 0.12);
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  opacity: 0;
+  padding: 10px;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  transform: translateY(8px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  z-index: 100;
+}
+
+.oxy-dropdown-wrap:hover .oxy-dropdown-menu,
+.oxy-dropdown-wrap:focus-within .oxy-dropdown-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.oxy-dropdown-item {
+  border-radius: 8px;
+  color: var(--oxy-ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.oxy-dropdown-item:hover {
+  background: var(--oxy-mint-bg);
+  color: var(--oxy-forest-base);
+}
+
+.oxy-nav-cta {
+  align-items: center;
+  background: var(--oxy-forest-base);
+  border: 1px solid var(--oxy-forest-dark);
+  border-radius: 999px;
+  color: #FFFFFF !important;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 8px;
+  letter-spacing: 0.04em;
+  padding: 12px 22px;
+  text-transform: uppercase;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oxy-nav-cta:hover {
+  background: var(--oxy-forest-mid);
+  box-shadow: 0 8px 20px rgba(6, 46, 35, 0.25);
+  transform: translateY(-2px);
+}
+
+.oxy-mobile-hamburger {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--oxy-ink);
+  cursor: pointer;
+  display: none;
+  font-size: 24px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+
+/* Mobile Nav Drawer */
+.oxy-mobile-drawer {
+  background: var(--oxy-paper);
+  border-bottom: 1px solid var(--oxy-subtle-border);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  left: 0;
+  padding: 24px;
+  position: absolute;
+  top: 82px;
+  width: 100%;
+  z-index: 999;
+}
+
+.oxy-mobile-drawer a {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 0;
+}
+
+/* ==========================================================================
+   HERO SECTION (LUXURY DEEP EMERALD & 3D PERSPECTIVE)
+   ========================================================================== */
+.oxy-hero-section {
+  background: linear-gradient(110deg, #05231a 0%, #062e23 55%, #0b4534 100%);
+  color: #FFFFFF;
+  overflow: hidden;
+  padding: 70px 0 80px;
+  position: relative;
+}
+
+/* Radial light glow behind hero */
+.oxy-hero-section::before {
+  background: radial-gradient(circle at 75% 45%, rgba(210, 244, 66, 0.16) 0%, rgba(11, 69, 52, 0.4) 40%, transparent 70%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+/* Ambient particle / subtle light trail */
+.oxy-hero-section::after {
+  background: radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.04) 0%, transparent 50%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.oxy-hero-grid {
+  align-items: center;
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1.1fr 0.9fr;
+  position: relative;
+  z-index: 1;
+}
+
+.oxy-hero-left {
+  max-width: 600px;
+}
+
+/* Campaign Tag */
+.oxy-hero-campaign-tag {
+  align-items: center;
+  color: var(--oxy-lime);
+  display: flex;
+  font-size: 11px;
+  font-weight: 800;
+  gap: 8px;
+  letter-spacing: 0.16em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.oxy-hero-campaign-tag .tag-bar {
+  background: var(--oxy-lime);
+  border-radius: 2px;
+  display: inline-block;
+  height: 14px;
+  width: 3px;
+}
+
+.oxy-hero-campaign-number {
+  color: var(--oxy-lime);
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 24px;
+  text-shadow: 0 0 20px rgba(210, 244, 66, 0.3);
+}
+
+/* 3 Quick Disclosure Pills */
+.oxy-hero-disclosure-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+
+.oxy-disclosure-pill {
+  align-items: center;
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 800;
+  gap: 6px;
+  letter-spacing: 0.05em;
+  padding: 8px 15px;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+
+.oxy-disclosure-pill:hover {
+  background: rgba(210, 244, 66, 0.18);
+  border-color: var(--oxy-lime);
+  color: var(--oxy-lime);
+  transform: translateY(-2px);
+}
+
+.oxy-disclosure-pill svg {
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+/* Big Hero Headline */
+.oxy-hero-title {
+  color: #FFFFFF;
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(48px, 5.6vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  margin: 0 0 16px;
+}
+
+.oxy-hero-subtitle {
+  color: #D2E6DC;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 32px;
+}
+
+/* Hero CTA Button */
+.oxy-hero-cta {
+  align-items: center;
+  background: var(--oxy-lime);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(210, 244, 66, 0.35);
+  color: var(--oxy-forest-dark) !important;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 800;
+  gap: 10px;
+  letter-spacing: 0.02em;
+  padding: 15px 30px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oxy-hero-cta:hover {
+  box-shadow: 0 18px 40px rgba(210, 244, 66, 0.5);
+  transform: translateY(-3px) scale(1.02);
+}
+
+/* ==========================================================================
+   HERO 3D FLOATING ECOSYSTEM
+   ========================================================================== */
+.oxy-hero-right {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.oxy-hero-3d-stage {
+  align-items: center;
+  display: flex;
+  height: 500px;
+  justify-content: center;
+  perspective: 1200px;
+  position: relative;
+  width: 100%;
+}
+
+.oxy-hero-3d-scene {
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0.2, 1);
+  width: 100%;
+  will-change: transform;
+}
+
+/* Base 3D artwork backdrop */
+.oxy-hero-orbit-backdrop {
+  animation: oxyFloatSoft 8s ease-in-out infinite;
+  filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.35));
+  height: auto;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  width: 125%;
+  z-index: 1;
+}
+
+/* Layer 1: Floating Lenders Card (Top Right) */
+.oxy-3d-tile-lenders {
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(135deg, rgba(23, 75, 58, 0.9), rgba(7, 46, 35, 0.96));
+  border: 1px solid rgba(210, 244, 66, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), 0 0 25px rgba(210, 244, 66, 0.15);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 26px;
+  position: absolute;
+  right: 12%;
+  top: 12%;
+  transform: translateZ(50px) rotate(8deg);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  z-index: 4;
+}
+
+.oxy-3d-tile-lenders:hover {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 35px rgba(210, 244, 66, 0.3);
+  transform: translateZ(75px) rotate(6deg) scale(1.05);
+}
+
+.oxy-3d-tile-lenders svg {
+  color: var(--oxy-lime);
+  font-size: 26px;
+}
+
+.oxy-3d-tile-lenders span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Layer 2: Center Beveled OxyLoans P2P Lending Slab */
+.oxy-3d-slab-center {
+  align-items: center;
+  background: linear-gradient(145deg, #FFFFFF, #E8EEEA);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 35px 70px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  left: 48%;
+  overflow: hidden;
+  padding: 24px 34px;
+  position: absolute;
+  top: 48%;
+  transform: translate(-50%, -50%) translateZ(90px) rotate(-6deg);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  z-index: 3;
+}
+
+.oxy-3d-slab-center:hover {
+  box-shadow: 0 45px 85px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) translateZ(115px) rotate(-4deg) scale(1.04);
+}
+
+/* Specular light reflex across central slab */
+.oxy-3d-slab-center::before {
+  animation: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  content: '';
+  height: 100%;
+  left: -100%;
+  position: absolute;
+  top: 0;
+  transform: skewX(-25deg);
+  width: 60%;
+}
+
+.oxy-3d-slab-logo {
+  height: auto;
+  max-width: 135px;
+}
+
+.oxy-3d-slab-label {
+  color: var(--oxy-forest-mid);
+  font-family: var(--oxy-font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Layer 3: Floating Borrowers Card (Bottom Left) */
+.oxy-3d-tile-borrowers {
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(135deg, rgba(14, 45, 60, 0.9), rgba(5, 24, 34, 0.96));
+  border: 1px solid rgba(138, 201, 247, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), 0 0 25px rgba(100, 185, 245, 0.15);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  left: 10%;
+  padding: 16px 26px;
+  position: absolute;
+  top: 56%;
+  transform: translateZ(40px) rotate(-10deg);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  z-index: 4;
+}
+
+.oxy-3d-tile-borrowers:hover {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 35px rgba(100, 185, 245, 0.3);
+  transform: translateZ(65px) rotate(-8deg) scale(1.05);
+}
+
+.oxy-3d-tile-borrowers svg {
+  color: #8AC9F7;
+  font-size: 26px;
+}
+
+.oxy-3d-tile-borrowers span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+@keyframes oxyFloatSoft {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-12px);
+  }
+}
+
+@keyframes oxyShine {
+  0% {
+    left: -100%;
+  }
+  20%, 100% {
+    left: 200%;
+  }
+}
+
+/* ==========================================================================
+   METRICS BAR (IMMEDIATELY BELOW HERO)
+   ========================================================================== */
+.oxy-metrics-bar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--oxy-subtle-border);
+  position: relative;
+  z-index: 10;
+}
+
+.oxy-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.oxy-metric-col {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  padding: 26px 16px;
+  position: relative;
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+
+.oxy-metric-col:hover {
+  transform: translateY(-2px);
+}
+
+.oxy-metric-col:not(:last-child)::after {
+  background: var(--oxy-subtle-border);
+  content: '';
+  height: 50%;
+  position: absolute;
+  right: 0;
+  top: 25%;
+  width: 1px;
+}
+
+.oxy-metric-icon {
+  align-items: center;
+  background: var(--oxy-mint-bg);
+  border-radius: 50%;
+  color: var(--oxy-forest-mid);
+  display: flex;
+  font-size: 18px;
+  height: 40px;
+  justify-content: center;
+  margin-bottom: 4px;
+  width: 40px;
+}
+
+.oxy-metric-label {
+  color: var(--oxy-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.oxy-metric-value {
+  color: var(--oxy-forest-base);
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   GATEWAY CARDS (START LENDING & START BORROWING)
+   ========================================================================== */
+.oxy-gateways-section {
+  padding: 85px 0 60px;
+}
+
+.oxy-gateways-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oxy-gateway-card {
+  align-items: stretch;
+  border-radius: 28px;
+  display: flex;
+  justify-content: space-between;
+  min-height: 290px;
+  overflow: hidden;
+  padding: 40px 42px;
+  position: relative;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oxy-gateway-card:hover {
+  box-shadow: var(--oxy-shadow-lg);
+  transform: translateY(-6px);
+}
+
+.oxy-gateway-card.lender-theme {
+  background: var(--oxy-mint-bg);
+  border: 1px solid var(--oxy-mint-border);
+}
+
+.oxy-gateway-card.borrower-theme {
+  background: var(--oxy-lavender-bg);
+  border: 1px solid var(--oxy-lavender-border);
+}
+
+.oxy-gateway-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  max-width: 320px;
+  position: relative;
+  z-index: 2;
+}
+
+.oxy-gateway-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(34px, 3.6vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0 0 12px;
+}
+
+.oxy-gateway-desc {
+  color: var(--oxy-muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 28px;
+}
+
+.oxy-circle-arrow-btn {
+  align-items: center;
+  background: var(--oxy-forest-base);
+  border: none;
+  border-radius: 50%;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 14px;
+  height: 48px;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 48px;
+}
+
+.oxy-gateway-card:hover .oxy-circle-arrow-btn {
+  background: var(--oxy-lime);
+  color: var(--oxy-forest-dark);
+  transform: rotate(-45deg) scale(1.1);
+}
+
+/* Gateway 3D Glass Badges */
+.oxy-gateway-3d-visual {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  perspective: 600px;
+  position: relative;
+  width: 170px;
+}
+
+.oxy-3d-badge {
+  align-items: center;
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 2px 2px rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  height: 140px;
+  justify-content: center;
+  transform: rotateY(-12deg) rotateX(6deg);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 140px;
+}
+
+.oxy-gateway-card:hover .oxy-3d-badge {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-8px) scale(1.08);
+}
+
+.oxy-3d-badge.mint-badge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(218, 245, 230, 0.7));
+  border: 1px solid rgba(43, 107, 86, 0.25);
+  color: var(--oxy-forest-mid);
+}
+
+.oxy-3d-badge.lavender-badge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(225, 232, 252, 0.7));
+  border: 1px solid rgba(112, 65, 239, 0.25);
+  color: var(--oxy-purple-accent);
+}
+
+.oxy-3d-badge svg {
+  font-size: 52px;
+}
+
+/* ==========================================================================
+   SMART MOVE SECTION
+   ========================================================================== */
+.oxy-smart-move-section {
+  padding: 55px 0;
+}
+
+.oxy-smart-move-grid {
+  align-items: center;
+  border-top: 1px solid var(--oxy-subtle-border);
+  display: grid;
+  gap: 60px;
+  grid-template-columns: 280px 1fr;
+  padding-top: 55px;
+}
+
+.oxy-smart-move-left {
+  position: relative;
+}
+
+.oxy-smart-move-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-sans);
+  font-size: clamp(40px, 4.4vw, 56px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.oxy-smart-move-swoosh {
+  display: block;
+  height: 18px;
+  margin-top: 4px;
+  width: 140px;
+}
+
+.oxy-smart-move-right p {
+  color: var(--oxy-muted);
+  font-size: clamp(16px, 1.6vw, 19px);
+  font-weight: 500;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ==========================================================================
+   PROVEN PROCESS PRODUCES RESULTS (4 STEPS)
+   ========================================================================== */
+.oxy-process-section {
+  padding: 70px 0 85px;
+}
+
+.oxy-section-title-center {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 50px;
+  text-align: center;
+}
+
+.oxy-steps-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+}
+
+.oxy-step-card {
+  align-items: flex-start;
+  background: var(--oxy-paper);
+  border-left: 1px solid var(--oxy-subtle-border);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 24px;
+  position: relative;
+  transition: transform 0.25s ease;
+}
+
+.oxy-step-card:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.oxy-step-card:hover {
+  transform: translateY(-4px);
+}
+
+.oxy-step-icon-circle {
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid var(--oxy-forest-mid);
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(17, 35, 29, 0.06);
+  color: var(--oxy-forest-mid);
+  display: flex;
+  font-size: 20px;
+  height: 52px;
+  justify-content: center;
+  margin-bottom: 22px;
+  transition: all 0.25s ease;
+  width: 52px;
+}
+
+.oxy-step-card:hover .oxy-step-icon-circle {
+  background: var(--oxy-forest-mid);
+  color: #FFFFFF;
+  transform: scale(1.1);
+}
+
+.oxy-step-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+
+.oxy-step-desc {
+  color: var(--oxy-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ==========================================================================
+   QUICK LOANS SECTION (DUAL HORIZONTAL CARDS)
+   ========================================================================== */
+.oxy-quick-loans-section {
+  padding: 60px 0 85px;
+}
+
+.oxy-section-title-left {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 32px;
+}
+
+.oxy-quick-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oxy-quick-card {
+  align-items: center;
+  border-radius: 20px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 28px 32px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oxy-quick-card:hover {
+  box-shadow: var(--oxy-shadow-md);
+  transform: translateY(-4px);
+}
+
+.oxy-quick-card.card-mint {
+  background: var(--oxy-mint-bg);
+  border: 1px solid var(--oxy-mint-border);
+}
+
+.oxy-quick-card.card-lavender {
+  background: var(--oxy-purple-soft);
+  border: 1px solid var(--oxy-lavender-border);
+}
+
+.oxy-quick-left {
+  align-items: center;
+  display: flex;
+  gap: 20px;
+}
+
+.oxy-quick-avatar {
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-shrink: 0;
+  font-size: 22px;
+  height: 52px;
+  justify-content: center;
+  width: 52px;
+}
+
+.card-mint .oxy-quick-avatar {
+  color: var(--oxy-forest-mid);
+}
+
+.card-lavender .oxy-quick-avatar {
+  color: var(--oxy-purple-accent);
+}
+
+.oxy-quick-body h3 {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.oxy-quick-body p {
+  color: var(--oxy-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 360px;
+}
+
+/* ==========================================================================
+   KNOWLEDGE CENTER (FAQ ACCORDIONS)
+   ========================================================================== */
+.oxy-knowledge-section {
+  padding: 60px 0 85px;
+}
+
+.oxy-faq-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oxy-faq-box {
+  background: var(--oxy-mint-bg);
+  border: 1px solid var(--oxy-mint-border);
+  border-radius: 20px;
+  padding: 30px;
+}
+
+.oxy-faq-box.lavender-box {
+  background: var(--oxy-purple-soft);
+  border-color: var(--oxy-lavender-border);
+}
+
+.oxy-faq-box-header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.oxy-faq-box-icon {
+  font-size: 22px;
+}
+
+.oxy-faq-box:not(.lavender-box) .oxy-faq-box-icon {
+  color: var(--oxy-forest-mid);
+}
+
+.lavender-box .oxy-faq-box-icon {
+  color: var(--oxy-purple-accent);
+}
+
+.oxy-faq-box-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.oxy-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oxy-accordion-item {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 35, 29, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.oxy-accordion-item.is-open {
+  border-color: var(--oxy-forest-mid);
+  box-shadow: 0 8px 20px rgba(17, 35, 29, 0.06);
+}
+
+.oxy-accordion-trigger {
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--oxy-ink);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--oxy-font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 16px 20px;
+  text-align: left;
+  width: 100%;
+}
+
+.oxy-accordion-trigger svg {
+  color: var(--oxy-forest-mid);
+  font-size: 13px;
+  transition: transform 0.25s ease;
+}
+
+.oxy-accordion-item.is-open .oxy-accordion-trigger svg {
+  transform: rotate(180deg);
+}
+
+.oxy-accordion-content {
+  color: var(--oxy-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding: 0 20px 18px;
+}
+
+.oxy-faq-footer-link {
+  color: var(--oxy-forest-mid);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  gap: 6px;
+  margin-top: 18px;
+  text-transform: uppercase;
+}
+
+.oxy-faq-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   WORD FROM CEO & ABOUT SRS FINTECHLABS
+   ========================================================================== */
+.oxy-leadership-section {
+  padding: 60px 0 85px;
+}
+
+.oxy-leadership-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oxy-preview-ceo-card {
+  background: var(--oxy-mint-bg);
+  border: 1px solid var(--oxy-mint-border);
+  border-radius: 20px;
+  display: flex;
+  gap: 24px;
+  padding: 32px;
+  position: relative;
+}
+
+.oxy-leader-photo-frame {
+  flex-shrink: 0;
+  width: 140px;
+}
+
+.oxy-leader-photo {
+  background: #E8EEE8;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(17, 35, 29, 0.1);
+  display: block;
+  height: 175px;
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+}
+
+.oxy-leader-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.oxy-leader-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.oxy-leader-name {
+  color: var(--oxy-forest-base);
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.oxy-leader-desc {
+  color: var(--oxy-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+
+.oxy-text-cta-btn {
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--oxy-forest-base);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--oxy-font-sans);
+  font-size: 13px;
+  font-weight: 800;
+  gap: 6px;
+  padding: 0;
+  transition: gap 0.2s ease;
+}
+
+.oxy-text-cta-btn:hover {
+  color: var(--oxy-forest-mid);
+  gap: 10px;
+}
+
+.oxy-about-card {
+  background: var(--oxy-lavender-bg);
+  border: 1px solid var(--oxy-lavender-border);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px;
+}
+
+.oxy-about-title {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+
+.oxy-about-desc {
+  color: var(--oxy-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+/* ==========================================================================
+   TESTIMONIALS / STORIES
+   ========================================================================== */
+.oxy-testimonials-section {
+  padding: 50px 0 85px;
+}
+
+.oxy-testimonials-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oxy-quote-card {
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 34px 36px;
+  position: relative;
+}
+
+.oxy-quote-card.mint-quote {
+  background: var(--oxy-mint-bg);
+  border: 1px solid var(--oxy-mint-border);
+}
+
+.oxy-quote-card.lavender-quote {
+  background: var(--oxy-purple-soft);
+  border: 1px solid var(--oxy-lavender-border);
+}
+
+.oxy-quote-card-header {
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+
+.oxy-quote-symbol {
+  font-family: var(--oxy-font-serif);
+  font-size: 48px;
+  line-height: 1;
+  margin-bottom: -10px;
+}
+
+.mint-quote .oxy-quote-symbol {
+  color: var(--oxy-forest-mid);
+}
+
+.lavender-quote .oxy-quote-symbol {
+  color: var(--oxy-purple-accent);
+}
+
+.oxy-quote-text {
+  color: var(--oxy-ink);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.oxy-quote-author {
+  color: var(--oxy-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   NEWSLETTER / EXCITEMENT BANNER
+   ========================================================================== */
+.oxy-newsletter-section {
+  padding: 40px 0 85px;
+}
+
+.oxy-newsletter-bar {
+  align-items: center;
+  background: var(--oxy-forest-card);
+  border-radius: 24px;
+  box-shadow: 0 20px 45px rgba(6, 46, 35, 0.25);
+  display: flex;
+  gap: 30px;
+  justify-content: space-between;
+  padding: 26px 40px;
+}
+
+.oxy-newsletter-left {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+}
+
+.oxy-mail-badge {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(210, 244, 66, 0.35);
+  border-radius: 12px;
+  color: var(--oxy-lime);
+  display: flex;
+  font-size: 22px;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}
+
+.oxy-newsletter-title {
+  color: #FFFFFF;
+  font-family: var(--oxy-font-serif);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.oxy-newsletter-form {
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 999px;
+  display: flex;
+  max-width: 440px;
+  padding: 6px 6px 6px 20px;
+  width: 100%;
+}
+
+.oxy-newsletter-input {
+  background: transparent;
+  border: none;
+  color: var(--oxy-ink);
+  font-family: var(--oxy-font-sans);
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+}
+
+.oxy-newsletter-input::placeholder {
+  color: var(--oxy-muted);
+}
+
+.oxy-newsletter-btn {
+  align-items: center;
+  background: var(--oxy-lime);
+  border: none;
+  border-radius: 50%;
+  color: var(--oxy-forest-dark);
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  font-size: 14px;
+  height: 42px;
+  justify-content: center;
+  transition: all 0.25s ease;
+  width: 42px;
+}
+
+.oxy-newsletter-btn:hover {
+  background: #E4FA75;
+  transform: scale(1.08);
+}
+
+.oxy-newsletter-success {
+  color: var(--oxy-lime);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   FOOTER (LUXURY DEEP EMERALD)
+   ========================================================================== */
+.oxy-footer {
+  background: var(--oxy-forest-dark);
+  color: #D2E6DC;
+  padding: 65px 0 35px;
+}
+
+.oxy-footer-top {
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 40px;
+}
+
+.oxy-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.oxy-footer-brand img {
+  height: auto;
+  max-width: 145px;
+}
+
+.oxy-footer-legal-name {
+  color: #8CAFA1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.oxy-footer-nav {
+  align-items: center;
+  display: flex;
+  gap: 28px;
+}
+
+.oxy-footer-link {
+  color: #D2E6DC;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.oxy-footer-link:hover {
+  color: var(--oxy-lime);
+}
+
+.oxy-footer-socials {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.oxy-social-icon {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  color: #D2E6DC;
+  display: flex;
+  font-size: 14px;
+  height: 38px;
+  justify-content: center;
+  transition: all 0.2s ease;
+  width: 38px;
+}
+
+.oxy-social-icon:hover {
+  background: var(--oxy-lime);
+  color: var(--oxy-forest-dark);
+  transform: translateY(-2px);
+}
+
+.oxy-footer-bottom {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  padding-top: 30px;
+}
+
+.oxy-preview-root #oxy-footer-regulatory-label {
+  color: var(--oxy-lime);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.oxy-footer-disclosures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.oxy-disclosure-link {
+  color: #8CAFA1;
+  cursor: pointer;
+  font-size: 12px;
+  transition: color 0.2s ease;
+}
+
+.oxy-disclosure-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   MODALS (REGULATORY & CEO VISION)
+   ========================================================================== */
+.oxy-modal-backdrop {
+  align-items: center;
+  backdrop-filter: blur(8px);
+  background: rgba(5, 35, 26, 0.75);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 10000;
+}
+
+.oxy-modal-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  color: var(--oxy-ink);
+  max-height: 85vh;
+  max-width: 620px;
+  overflow-y: auto;
+  padding: 34px;
+  position: relative;
+  width: 100%;
+}
+
+.oxy-modal-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.oxy-modal-title {
+  color: var(--oxy-forest-base);
+  font-family: var(--oxy-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.oxy-modal-close {
+  background: none;
+  border: none;
+  color: var(--oxy-muted);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  padding: 5px;
+}
+
+.oxy-modal-close:hover {
+  color: var(--oxy-ink);
+}
+
+.oxy-modal-body {
+  color: var(--oxy-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.oxy-modal-body strong {
+  color: var(--oxy-ink);
+}
+
+.oxy-modal-body p {
+  margin: 0 0 14px;
+}
+
+.oxy-modal-btn-close {
+  background: var(--oxy-forest-base);
+  border: none;
+  border-radius: 8px;
+  color: #FFFFFF;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 16px;
+  padding: 10px 24px;
+  transition: background 0.2s ease;
+}
+
+.oxy-modal-btn-close:hover {
+  background: var(--oxy-forest-mid);
+}
+
+/* Back to Top Floating Button */
+.oxy-back-to-top {
+  align-items: center;
+  background: var(--oxy-forest-base);
+  border: 1px solid var(--oxy-forest-dark);
+  border-radius: 50%;
+  bottom: 28px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  font-size: 16px;
+  height: 46px;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  right: 28px;
+  transform: translateY(15px);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 46px;
+  z-index: 999;
+}
+
+.oxy-back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.oxy-back-to-top:hover {
+  background: var(--oxy-lime);
+  color: var(--oxy-forest-dark);
+  transform: translateY(-4px);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (DESKTOP / TABLET / MOBILE)
+   ========================================================================== */
+@media (max-width: 991px) {
+  .oxy-nav-menu,
+  .oxy-nav-cta {
+    display: none;
+  }
+
+  .oxy-mobile-hamburger {
+    display: flex;
+  }
+
+  .oxy-hero-grid {
+    gap: 30px;
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-hero-left {
+    max-width: 100%;
+  }
+
+  .oxy-hero-right {
+    height: 420px;
+  }
+
+  .oxy-gateways-grid,
+  .oxy-quick-grid,
+  .oxy-faq-grid,
+  .oxy-leadership-grid,
+  .oxy-testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .oxy-step-card:nth-child(3) {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .oxy-smart-move-grid {
+    gap: 30px;
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-newsletter-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .oxy-newsletter-form {
+    max-width: 100%;
+  }
+
+  .oxy-footer-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  .oxy-footer-nav {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .oxy-hero-section {
+    padding: 50px 0 60px;
+  }
+
+  .oxy-hero-right {
+    height: 360px;
+  }
+
+  .oxy-3d-tile-lenders {
+    padding: 10px 16px;
+    right: 5%;
+    top: 5%;
+  }
+
+  .oxy-3d-slab-center {
+    padding: 16px 20px;
+  }
+
+  .oxy-3d-tile-borrowers {
+    bottom: 8%;
+    left: 5%;
+    padding: 10px 16px;
+  }
+
+  .oxy-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-metric-col:not(:last-child)::after {
+    display: none;
+  }
+
+  .oxy-metric-col {
+    border-bottom: 1px solid var(--oxy-subtle-border);
+    padding: 18px 12px;
+  }
+
+  .oxy-gateway-card {
+    flex-direction: column;
+    gap: 24px;
+    padding: 30px 24px;
+  }
+
+  .oxy-gateway-3d-visual {
+    align-self: center;
+    width: 100%;
+  }
+
+  .oxy-steps-grid {
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-step-card {
+    border-left: none;
+    border-top: 1px solid var(--oxy-subtle-border);
+    padding: 20px 0 0;
+  }
+
+  .oxy-quick-card {
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .oxy-quick-left {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .oxy-preview-ceo-card {
+    flex-direction: column;
+    padding: 24px;
+  }
+
+  .oxy-leader-photo-frame {
+    margin: 0 auto;
+    width: 120px;
+  }
+
+  .oxy-footer-bottom {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .oxy-preview-root * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   MODERN WEB GUIDANCE & ACCESSIBILITY ENHANCEMENTS
+   ========================================================================== */
+
+/* High-contrast accessible focus outlines */
+.oxy-preview-root a:focus-visible,
+.oxy-preview-root button:focus-visible,
+.oxy-preview-root input:focus-visible {
+  outline: 3px solid var(--oxy-lime);
+  outline-offset: 3px;
+}
+
+/* Modern Editorial Typography Balance */
+.oxy-hero-title,
+.oxy-section-title-center,
+.oxy-section-title-left,
+.oxy-gateway-title,
+.oxy-leader-title,
+.oxy-about-title,
+.oxy-quote-card-header,
+.oxy-newsletter-title {
+  text-wrap: balance;
+}
+
+/* Blazing Fast CWV: content-visibility for offscreen sections */
+.oxy-process-section,
+.oxy-quick-loans-section,
+.oxy-knowledge-section,
+.oxy-leadership-section,
+.oxy-testimonials-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 450px;
+}
+.oxy-preview-root dialog.oxy-preview-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  width: min(620px, calc(100% - 32px));
+  overscroll-behavior: contain;
+}
+
+.oxy-preview-dialog::backdrop {
+  background: rgba(5, 35, 26, .75);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-preview-dialog[open] {
+    animation: oxyPreviewDialogEnter 180ms ease-out both;
+  }
+}
+
+@keyframes oxyPreviewDialogEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.oxy-preview-root .oxy-hero-orbit-backdrop {
+  width: 110%;
+  animation: none;
+  mask-image: radial-gradient(ellipse, black 52%, transparent 74%);
+}
+
+.oxy-preview-root .oxy-gateways-section {
+  padding: clamp(28px, 4vw, 58px) 0;
+}
+
+.oxy-preview-root .oxy-gateway-card {
+  --gateway-tint: var(--oxy-mint-bg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(82px, 12vw, 145px);
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+  min-height: 0;
+  padding: clamp(20px, 3.5vw, 42px);
+  background: linear-gradient(120deg, #fff 0%, var(--gateway-tint) 68%);
+  border-radius: 22px;
+  isolation: isolate;
+}
+
+.oxy-preview-root .oxy-gateway-card.borrower-theme {
+  --gateway-tint: var(--oxy-lavender-bg);
+}
+
+.oxy-preview-root .oxy-gateway-card::before {
+  content: none;
+}
+
+.oxy-preview-root .oxy-gateway-3d-visual {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.oxy-preview-root .oxy-gateway-orbit {
+  position: absolute;
+  pointer-events: none;
+  width: 124%;
+  aspect-ratio: 1;
+  color: var(--oxy-forest-mid);
+  transform: rotate(-32deg) scaleY(.42);
+}
+
+.oxy-preview-root .borrower-theme .oxy-gateway-orbit {
+  color: var(--oxy-purple-accent);
+}
+
+.oxy-preview-root .oxy-gateway-orbit > i {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(currentColor, transparent 22%, currentColor 51%, transparent 70%, currentColor);
+  border: 2px solid currentColor;
+  opacity: .62;
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 5px), black calc(100% - 3px));
+}
+
+.oxy-preview-root .oxy-gateway-card .oxy-3d-badge {
+  width: 72%;
+  height: 72%;
+  transform: rotate(-9deg);
+  box-shadow: 4px 5px 0 var(--gateway-tint), 6px 8px 0 white, 8px 16px 22px rgba(16, 54, 45, .15);
+}
+
+.oxy-preview-root .oxy-gateway-card:is(:hover, :focus-within) .oxy-3d-badge {
+  transform: rotate(-9deg);
+}
+
+.oxy-preview-root .oxy-gateway-card .oxy-circle-arrow-btn {
+  width: fit-content;
+  height: auto;
+  min-height: 44px;
+  padding: 9px 16px;
+  gap: 10px;
+  border-radius: 12px;
+  color: white;
+  background: var(--oxy-forest-base);
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .oxy-preview-root .oxy-gateway-title { font-size: 29px; }
+  .oxy-preview-root .oxy-gateway-desc { font-size: 14px; margin-bottom: 15px; }
+}
+.oxy-preview-root .oxy-preview-orbit-plane {
+  position: absolute;
+  pointer-events: none;
+  left: 2%;
+  top: 50%;
+  width: 96%;
+  aspect-ratio: 1;
+  z-index: 2;
+  transform: translateY(-50%) rotate(-20deg) scaleY(.53);
+}
+
+.oxy-preview-orbit-plane > span {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(transparent, #d2f442 18%, white 20%, transparent 38%, transparent 56%, #98c786 78%, transparent);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), black calc(100% - 3px), black calc(100% - 1px), transparent);
+}
+
+/* The mask isolates the visible green ribbon in the original 1536 × 1024 artwork.
+   Project a circular rotating surface into its measured plane before clipping. */
+.oxy-preview-root .oxy-outer-ring-mask {
+  position: absolute;
+  pointer-events: none;
+  width: 110%;
+  aspect-ratio: 3 / 2;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  mask: url("./hero-outer-ring-mask.png") center / 100% 100% no-repeat;
+}
+
+.oxy-preview-root .oxy-outer-ring-plane {
+  position: absolute;
+  left: 49.97%;
+  top: 50.81%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-15.09deg) scaleY(.487);
+}
+
+.oxy-preview-root .oxy-outer-ring-plane > i {
+  display: block;
+  height: 100%;
+  background: conic-gradient(transparent 4%, #dcff8aaa 13%, #f5ffd9dd 16%, transparent 26%, #126b4344 48%, transparent 56%, #cfff69bb 73%, transparent 84%);
+}
+
+.oxy-preview-root .oxy-gateway-card:hover { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-preview-root .oxy-outer-ring-plane > i {
+    animation: oxyPreviewRingTurn 10s linear infinite;
+  }
+  .oxy-preview-root .oxy-gateway-orbit > i {
+    animation: oxyPreviewRingTurn 8s linear infinite;
+  }
+  .oxy-preview-root .borrower-theme .oxy-gateway-orbit > i {
+    animation-duration: 11s;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes oxyPreviewRingTurn { to { transform: rotate(1turn); } }
+
+.oxy-preview-root .oxy-quick-card .oxy-circle-arrow-btn {
+  color: white;
+  background-color: #062e23;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+}
+
+.oxy-preview-root .oxy-quick-card .oxy-quick-avatar svg,
+.oxy-preview-root .oxy-quick-card .oxy-circle-arrow-btn svg {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
+
+.oxy-preview-root .oxy-leadership-grid {
+  align-items: stretch;
+}
+
+.oxy-preview-root .oxy-leadership-grid > div {
+  margin: 0;
+  height: auto;
+  padding: clamp(22px, 2.6vw, 36px);
+  align-self: stretch;
+  min-width: 0;
+}

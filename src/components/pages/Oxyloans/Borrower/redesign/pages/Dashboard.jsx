@@ -1,4 +1,3 @@
-import { isInstantLoanBorrower } from "../../../../../../utils/redirectUtils";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -466,11 +465,11 @@ const Dashboard = () => {
               </div>
               <div className="mt-3 mt-md-0 d-flex gap-2" style={{ position: "relative", zIndex: 2 }}>
                 {isProfileEligible && eligibleInfo.amount > 0 && !hasActiveRequest ? (
-                  <Link to={sessionStorage.getItem("userId") || localStorage.getItem("userId") ? `/borrower/instant-loan/${sessionStorage.getItem("userId") || localStorage.getItem("userId")}` : "/borrower/instant-loan"} className="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 text-decoration-none">
+                  <Link to="/borrowerLoanRequestCreate" className="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 text-decoration-none">
                     Apply Now →
                   </Link>
                 ) : !isProfileEligible ? (
-                  <Link to="/instant-borrower-profile" className="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 text-decoration-none">
+                  <Link to="/borrowerProfile" className="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 text-decoration-none">
                     Complete Profile ({profileCompleteness.percentage}%) →
                   </Link>
                 ) : (
@@ -544,11 +543,8 @@ const Dashboard = () => {
                         <button 
                           className="oxy-btn-primary py-2 px-4" 
                           onClick={() => {
-                            if (!isProfileEligible) navigate("/instant-borrower-profile");
-                            else if (!hasActiveRequest) {
-                              const activeUid = sessionStorage.getItem("userId") || localStorage.getItem("userId");
-                              navigate(activeUid ? `/borrower/instant-loan/${activeUid}` : "/borrower/instant-loan");
-                            }
+                            if (!isProfileEligible) navigate("/borrowerProfile");
+                            else if (!hasActiveRequest) navigate("/borrowerLoanRequestCreate");
                             else if (loansData.apiData?.length > 0) navigate("/borrowerLoansInitiated");
                             else navigate("/borrowerLoansInitiated");
                           }}

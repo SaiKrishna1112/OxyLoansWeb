@@ -1,0 +1,117 @@
+.oxy-hero-visual-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 792px;
+  aspect-ratio: 792 / 553;
+  margin-inline: auto;
+  container-type: inline-size;
+  overflow: clip;
+  isolation: isolate;
+  perspective: 1000px;
+  background:
+    radial-gradient(ellipse at 60% 48%, #67954b32, transparent 55%),
+    radial-gradient(ellipse at 45% 56%, #002e2488 18%, #04362966 53%, transparent 72%);
+}
+
+.oxy-hero-visual-scene {
+  position: absolute;
+  inset: 0;
+  transition: transform 700ms ease;
+}
+
+.oxy-hero-visual-glass {
+  position: absolute;
+  width: 108%;
+  aspect-ratio: 3 / 2;
+  left: -4%;
+  top: 55%;
+  transform: translateY(-50%);
+}
+
+.oxy-hero-visual-glass { filter: drop-shadow(0 9px 9px #001d2866); }
+.oxy-hero-visual-ribbon {
+  position: relative;
+  height: 100%;
+  mask: url("./hero-outer-ring-mask.png") center / contain no-repeat;
+}
+.oxy-hero-visual-ribbon > span {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  left: 49.97%;
+  top: 50.81%;
+  transform: translate(-50%, -50%) rotate(-15deg) scaleY(.487);
+}
+.oxy-hero-visual-ribbon i {
+  display: block;
+  height: 100%;
+  background: conic-gradient(transparent 2%, #f0ffbbef 14%, transparent 28% 52%, #caff82cf 70%, transparent 86%);
+}
+
+.oxy-hero-visual-tag, .oxy-hero-visual-brand {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1cqw;
+  border-radius: 3.2cqw;
+  border: 1px solid #d6efdc50;
+  box-shadow: inset .12cqw .18cqw .28cqw #ffffff75, inset -.1cqw -.14cqw .2cqw #0b302522,
+    .35cqw .55cqw 0 var(--edge), .85cqw 1.75cqw 2.6cqw #001c1c66;
+  line-height: 1.15;
+}
+.oxy-hero-visual-tag {
+  width: 17%;
+  height: 20.3%;
+  color: white;
+  font-size: max(11px, 2.6cqw);
+}
+.oxy-hero-visual-tag svg { width: 4.8cqw; height: 4.8cqw; }
+.oxy-hero-visual-lenders {
+  --edge: #164836;
+  left: 72.3%;
+  top: 10.3%;
+  rotate: 8deg;
+  background: linear-gradient(140deg, #39735a, #0f4636 50%, #082d24);
+}
+.oxy-hero-visual-lenders svg { color: #d3f444; }
+.oxy-hero-visual-borrowers {
+  --edge: #142e39;
+  left: 9.35%;
+  top: 62%;
+  width: 19.7%;
+  rotate: -10deg;
+  background: linear-gradient(140deg, #38556b, #173744 55%, #102936);
+}
+.oxy-hero-visual-borrowers svg { color: #9bdbff; }
+.oxy-hero-visual-brand {
+  --edge: #aec9b0;
+  left: 31.3%;
+  top: 39.9%;
+  width: 33.85%;
+  height: 25.15%;
+  rotate: -7deg;
+  background: linear-gradient(145deg, #fff 6%, #f5f8f4 38%, #e7eeec 76%, #deeadf);
+  color: #164836;
+  font-size: max(9px, 2.15cqw);
+  letter-spacing: .15em;
+}
+.oxy-hero-visual-brand svg { width: 25cqw; height: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-hero-visual-scene { animation: oxyHeroVisualFloat 9s ease-in-out infinite alternate; }
+  .oxy-hero-visual-pane, .oxy-hero-visual-tag, .oxy-hero-visual-brand {
+    animation: oxyHeroVisualFloat 6s ease-in-out infinite alternate;
+  }
+  .oxy-hero-visual-pane-left { animation-duration: 7s; }
+  .oxy-hero-visual-pane-right, .oxy-hero-visual-borrowers { animation-direction: alternate-reverse; animation-duration: 8s; }
+  .oxy-hero-visual-brand { animation-delay: -3s; }
+  .oxy-hero-visual-ribbon i { animation: oxyHeroVisualOrbit 12s linear infinite, oxyHeroVisualGleam 5s ease-in-out infinite alternate; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .oxy-hero-visual-stage:hover .oxy-hero-visual-scene { transform: rotateY(-3deg) rotateX(2deg); }
+}
+@keyframes oxyHeroVisualFloat { from { translate: 0 0; } to { translate: 0 -2px; } }
+@keyframes oxyHeroVisualOrbit { to { transform: rotate(1turn); } }
+@keyframes oxyHeroVisualGleam { from { opacity: .65; } to { opacity: 1; } }

@@ -1033,7 +1033,7 @@ const DealConsent = () => {
         }}
       >
         <div>
-          OxyLoans Marketplace Pvt. Ltd. | RBI Certificate of Registration: N-09.00447
+          SRS FINTECHLABS PVT LTD (OXYLOANS) | RBI Certificate of Registration: N-09.00447
         </div>
         <div style={{ marginTop: 4 }}>
           Need assistance? Contact us at{" "}

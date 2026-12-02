@@ -444,7 +444,7 @@ const Participatedeal = () => {
                     <div className="deal-hero-meta">
                       <div className="deal-title-badge-row">
                         <h2 className="deal-hero-name">
-                          {deal.apidata?.dealName || "minmax test"}
+                          {deal.apidata?.dealName || ""}
                         </h2>
                         <span className="deal-active-badge">Active</span>
                       </div>

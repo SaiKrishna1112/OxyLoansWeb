@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   FaGlobeAmericas,
   FaFileContract,
@@ -23,9 +23,11 @@ import oxyTitleDivider from "../../../assets/img/landing/oxy_title_divider.png";
 import "./InternationalBusinessExpansion.css";
 
 const InternationalBusinessExpansion = () => {
+  const { pathname } = useLocation();
+  const businessOverview = /^\/business-?loans?\/?$/i.test(pathname);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [pathname]);
 
   return (
     <div className="oxy-expansion-loan-page">
@@ -36,6 +38,18 @@ const InternationalBusinessExpansion = () => {
         showSocialDock={false}
       />
 
+      {businessOverview ? (
+        <section className="oxy-expansion-hero">
+          <div className="oxy-expansion-hero-inner">
+            <h1 className="oxy-expansion-hero-title">Business Loans</h1>
+            <p className="oxy-expansion-hero-subhead">Explore financing for your small business or its international expansion.</p>
+            <div className="oxy-business-options">
+              <Link to="/sme-loans">SME Loans <FaArrowRight aria-hidden="true" /></Link>
+              <Link to="/international-business-expansion-loans">International Expansion Loans <FaArrowRight aria-hidden="true" /></Link>
+            </div>
+          </div>
+        </section>
+      ) : <>
       {/* 2. Top Hero Section */}
       <section className="oxy-expansion-hero">
         <div className="oxy-expansion-hero-inner">
@@ -240,6 +254,7 @@ const InternationalBusinessExpansion = () => {
       </section>
 
       {/* 6. Modular Footer */}
+      </>}
       <LandingFooter />
     </div>
   );

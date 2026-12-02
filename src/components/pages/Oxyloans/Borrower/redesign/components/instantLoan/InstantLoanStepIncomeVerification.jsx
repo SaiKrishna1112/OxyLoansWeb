@@ -31,8 +31,8 @@ const InstantLoanStepIncomeVerification = ({
   onBack,
 }) => {
   const declaredSalary = Number(profileData.monthlySalary || profileData.salary || 25000);
-  const companyName = profileData.companyName || "SRS FINTECH LABS PVT LTD";
-  const borrowerName = profileData.name || profileData.firstName || "Sai Krishna";
+  const companyName = profileData.companyName || "";
+  const borrowerName = profileData.name || profileData.firstName || "";
 
   // Payslip Live OCR Verification State (Pure API - No localStorage)
   const [payslipVerification, setPayslipVerification] = useState(
@@ -739,7 +739,7 @@ const InstantLoanStepIncomeVerification = ({
                   <div>
                     <span className="text-muted d-block small mb-1" style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>Verified Employer</span>
                     <strong className="text-dark text-truncate d-block fs-6" title={payslipVerification.companyName || payslipVerification.employerName}>
-                      {payslipVerification.companyName || payslipVerification.employerName || "SRS FINTECH LABS PVT LTD"}
+                      {payslipVerification.companyName || payslipVerification.employerName || "Not Available"}
                     </strong>
                   </div>
                   <div className="mt-2">
@@ -755,7 +755,7 @@ const InstantLoanStepIncomeVerification = ({
                   <div>
                     <span className="text-muted d-block small mb-1" style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>Beneficiary (Employee)</span>
                     <strong className="text-dark text-truncate d-block fs-6" title={payslipVerification.detectedName || payslipVerification.employeeName}>
-                      {payslipVerification.detectedName || "Sai Krishna"}
+                      {payslipVerification.detectedName || profileData.name || profileData.firstName || "Not Available"}
                     </strong>
                   </div>
                   <div className="mt-2">

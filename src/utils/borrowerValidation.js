@@ -112,9 +112,6 @@ export const validatePincode = (pincode) => {
   if (!/^[1-9][0-9]{5}$/.test(cleaned)) {
     return { valid: false, message: "Pincode must be a valid 6-digit number (e.g. 500072)." };
   }
-  if (isAllSameDigits(cleaned) || cleaned === "123456" || hasRepeatingPattern(cleaned)) {
-    return { valid: false, message: "Please enter a genuine 6-digit Pincode (dummy repeating pincodes like 111111 are not allowed)." };
-  }
   return { valid: true };
 };
 

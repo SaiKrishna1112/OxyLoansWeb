@@ -1,0 +1,129 @@
+/* Each clipped SVG carries two identical wavelengths. Animate its paths,
+   leaving the SVG viewport available for independent scroll parallax. */
+.oxy-preview-root #oxy-preview-main { position: relative; isolation: isolate; }
+:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk {
+  position: absolute; inset: auto 0 0; height: min(34%, 115px);
+  overflow: hidden; pointer-events: none; opacity: .58; z-index: 0;
+}
+.oxy-preview-root .oxy-process-preview-face > .oxy-silk { display: block; max-width: none; }
+:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk svg { display: block; width: 100%; height: 100%; }
+:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band { transform-box: fill-box; opacity: .28; }
+:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band.layer-1 { opacity: .19; }
+:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band.layer-2 { opacity: .24; }
+.oxy-preview-root :is(.oxy-newsletter-bar,.oxy-gateway-card,.oxy-quick-card,.oxy-process-preview-face) {
+  position: relative; isolation: isolate; overflow: hidden;
+}
+.oxy-preview-root :is(.oxy-newsletter-bar,.oxy-gateway-card,.oxy-quick-card,.oxy-process-preview-face) > .oxy-silk { z-index: -1; height: 58%; }
+.oxy-preview-root .oxy-gateway-card::before { content: none; }
+.oxy-preview-root :is(.borrower-theme,.card-lavender) { --silk-edge: #bba5df; --silk-fill: #786990; }
+.oxy-preview-root :is(.oxy-hero-section,.oxy-smart-move-section,.oxy-process-preview) > .oxy-preview-container { position: relative; z-index: 1; }
+.oxy-preview-root .oxy-process-preview-face .oxy-silk svg { width: 100%; height: 100%; }
+.oxy-preview-root .oxy-scroll-thread {
+  position: absolute; inset: 0 auto 0 .5%; width: min(1.5vw,20px); height: 100%;
+  z-index: 2; pointer-events: none; color: #72a84e; opacity: .48;
+  mask-image: repeating-linear-gradient(transparent,black 3%,black 8%,transparent 13%);
+}
+.oxy-preview-root .oxy-frame-trace { stroke: #d2ff9b; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 7 8 1 84; opacity: .55; }
+.oxy-preview-root .oxy-hero-visual-stage::before,
+.oxy-preview-root .oxy-gateway-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(ellipse at var(--light-x,68%) var(--light-y,46%), #cdff8325, transparent 49%);
+}
+.oxy-preview-root .oxy-gateway-card::after { opacity: 0; transition: opacity .35s; z-index: -1; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band { animation: oxySilkFlow 16s linear -6s infinite; }
+  :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band.layer-1 { animation-duration: 13s; animation-delay: -9s; }
+  :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band.layer-2 { animation-duration: 10s; animation-delay: -2s; }
+  :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk g:nth-of-type(2) { animation: oxySilkBreathe 7s ease-in-out infinite alternate; }
+  .oxy-preview-root .oxy-frame-trace { animation: oxyFrameTravel 11s linear infinite; }
+  .oxy-preview-root .oxy-hero-visual-scene { animation: oxyGlassDrift 8s ease-in-out -3s infinite alternate; }
+  .oxy-preview-root :is(.oxy-hero-visual-brand,.oxy-hero-visual-tag) { animation: oxyTagDrift 6s ease-in-out -1s infinite alternate; }
+  .oxy-preview-root .oxy-hero-visual-lenders { animation-duration: 7.2s; animation-delay: -5s; }
+  .oxy-preview-root .oxy-hero-visual-borrowers { animation-direction: alternate-reverse; animation-duration: 8s; }
+  .oxy-preview-root .oxy-film-haze { animation: oxyAuroraLight 21s ease-in-out infinite alternate; }
+  .oxy-preview-root .oxy-film-campaign { animation: oxyFilmEnter .6s ease-out both; }
+  .oxy-preview-root .oxy-hero-title b { animation-delay: .12s; }
+  .oxy-preview-root .oxy-hero-title em { animation-delay: .24s; text-shadow: 0 0 24px #b8f45a28; }
+  .oxy-preview-root .oxy-hero-subtitle { animation: oxyFilmEnter .72s .32s ease-out both; }
+  .oxy-preview-root .oxy-film-hero-actions { animation: oxyActionIn .75s .43s ease-out both; }
+  .oxy-preview-root .oxy-process-preview-face > svg { animation: oxyHexDrift 6s ease-in-out var(--hex-phase,0s) infinite alternate; }
+  .oxy-preview-root .oxy-process-preview-face > .oxy-silk { opacity: .2; transition: opacity .35s; }
+  .oxy-preview-root .oxy-process-preview-cell:is(:hover,:focus-visible,[aria-pressed="true"]) .oxy-silk { opacity: .85; }
+  .oxy-preview-root .oxy-process-preview-comb:has(.oxy-process-preview-cell:hover) .oxy-process-preview-brand { filter: brightness(1.06); }
+  .oxy-preview-root [data-preview-loop]:not([data-onstage]) :is(.oxy-silk-band,.oxy-silk g,.oxy-frame-trace,.oxy-process-preview-face > svg) { animation-play-state: paused; }
+  .oxy-float-header .oxy-float-panel:not([hidden]) { animation: oxyMenuAppear .2s ease-out; }
+  .oxy-float-header nav > a:hover,.oxy-float-header nav button[aria-expanded="true"] { text-decoration: underline; text-underline-offset: .32em; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .oxy-preview-root section[data-preview-loop] { view-timeline-name: --oxy-section; }
+    :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk > svg { animation: oxySilkDepth linear both; animation-timeline: --oxy-section; animation-range: entry 0% exit 100%; }
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .oxy-preview-root .oxy-gateway-card:hover { transform: translateY(-5px); border-color: #7bb582; }
+  .oxy-preview-root .oxy-gateway-card:hover::after { opacity: 1; }
+  .oxy-preview-root .oxy-gateway-card:hover .oxy-silk { opacity: .85; }
+  .oxy-preview-root .oxy-film-action svg { transition: transform .22s ease-out; }
+  .oxy-preview-root .oxy-film-action:hover svg { transform: translateX(3px); }
+}
+@media (max-width: 768px) {
+  .oxy-preview-root .oxy-scroll-thread,:is(.oxy-preview-root, .oxy-public-preview) .oxy-silk-band.layer-1 { display: none; }
+  :is(.oxy-preview-root, .oxy-public-preview) .oxy-silk { opacity: .4; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .oxy-preview-root .oxy-frame-trace { opacity: .18; }
+  .oxy-preview-root .oxy-scroll-thread { display: none; }
+}
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  .oxy-preview-root .oxy-process-preview-cell {
+    animation: oxyHexFloat 8s ease-in-out var(--hex-phase, 0s) infinite alternate;
+  }
+  .oxy-preview-root .oxy-process-preview-cell[aria-pressed="true"] {
+    animation: oxyProcessRim .65s var(--film-ease), oxyHexFloat 8s ease-in-out var(--hex-phase, 0s) infinite alternate;
+  }
+  .oxy-preview-root .oxy-hero-section::before { animation: oxySoftBeam 22s ease-in-out infinite alternate; }
+  .oxy-preview-root .oxy-hero-section .oxy-film-strands {
+    transform-origin: center bottom;
+    animation: oxyHeroContourSilk 16s ease-in-out infinite alternate;
+  }
+  .oxy-preview-root .oxy-hero-section .oxy-silk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 18%,
+      rgba(184, 244, 90, 0.14) 48%,
+      rgba(255, 255, 255, 0.08) 54%,
+      transparent 82%
+    );
+    animation: oxySilkHighlightSweep 12s ease-in-out infinite alternate;
+  }
+  .oxy-preview-root .oxy-process-preview:not([data-onstage]) .oxy-process-preview-cell,
+  .oxy-preview-root .oxy-hero-section:not([data-onstage])::before,
+  .oxy-preview-root .oxy-hero-section:not([data-onstage]) :is(.oxy-film-strands, .oxy-silk::after) { animation-play-state: paused; }
+}
+@keyframes oxyHeroContourSilk {
+  0% { transform: translate3d(-1.4%, 0.6%, 0) scaleY(1); }
+  50% { transform: translate3d(0.6%, -1.1%, 0) scaleY(1.03); }
+  100% { transform: translate3d(1.6%, 0.4%, 0) scaleY(0.99); }
+}
+@keyframes oxySilkHighlightSweep {
+  0% { transform: translateX(-32%); opacity: 0.45; }
+  50% { transform: translateX(0%); opacity: 0.9; }
+  100% { transform: translateX(32%); opacity: 0.45; }
+}
+@keyframes oxyHexFloat { to { translate: 0 -2px; } }
+@keyframes oxySoftBeam { to { translate: -2% 1%; opacity: .65; } }
+@keyframes oxySilkFlow { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes oxySilkDepth { from { translate: 0 6%; } to { translate: 0 -4%; } }
+@keyframes oxySilkBreathe { to { translate: 0 2px; } }
+@keyframes oxyFrameTravel { to { stroke-dashoffset: -100; } }
+@keyframes oxyGlassDrift { from { translate: 0 3px; } to { translate: 0 -6px; } }
+@keyframes oxyTagDrift { from { translate: 0 2px; } to { translate: 1px -5px; } }
+@keyframes oxyHexDrift { to { translate: 0 -2px; scale: 1.035; } }
+@keyframes oxyAuroraLight { to { transform: translate(-3%,2%) scale(1.06); opacity: .65; } }
+@keyframes oxyActionIn { from { opacity: .35; transform: translateY(7px) scale(.985); } }
+@keyframes oxyMenuAppear { from { opacity: .3; translate: 0 -3px; } }

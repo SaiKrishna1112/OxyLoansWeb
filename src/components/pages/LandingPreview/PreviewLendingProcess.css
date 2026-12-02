@@ -1,0 +1,205 @@
+.oxy-process-preview {
+  --process-lime: #a6f64d;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  padding: clamp(32px, 4vw, 66px) 0;
+  background: radial-gradient(ellipse at 22% 65%, #104a28 0%, transparent 43%), linear-gradient(122deg, #002a21, #00221c 64%, #053629);
+}
+.oxy-process-preview::before, .oxy-process-preview::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 50%;
+  height: 44%;
+  border-radius: 50%;
+  border: 1px solid #2cc78570;
+  background: linear-gradient(155deg, #006b49, #00291d 65%);
+  transform: rotate(-22deg);
+}
+.oxy-process-preview::before { left: -28%; top: -29%; }
+.oxy-process-preview::after { right: -12%; bottom: -38%; }
+.oxy-process-preview h2, .oxy-process-preview h3 {
+  color: white;
+  font-family: inherit;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.oxy-process-preview h2 { font-size: clamp(27px, 3.2vw, 51px); text-align: center; }
+.oxy-process-preview em { color: var(--process-lime); font-style: normal; }
+.oxy-process-preview-divider { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--process-lime); margin: 10px auto 20px; font:  bold 24px/1 sans-serif; }
+.oxy-process-preview-divider::before, .oxy-process-preview-divider::after { content: ""; width: min(12%,140px); height: 2px; background: currentColor; }
+.oxy-process-preview-layout { display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: clamp(24px, 4vw, 68px); }
+.oxy-process-preview-comb {
+  container-type: inline-size;
+  display: grid;
+  aspect-ratio: 1.09;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  filter: drop-shadow(0 2px 8px #5deb602c);
+}
+.oxy-process-preview-cell {
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  --hex: polygon(50% 0, 99% 24%, 99% 76%, 50% 100%, 1% 76%, 1% 24%);
+  --rim: #97f663;
+  --fill: #065529;
+  --light: #409e28;
+  clip-path: var(--hex);
+  background: linear-gradient(145deg, white, var(--rim) 22%, var(--fill) 56%, var(--rim));
+  padding: max(2px,.46cqw);
+  margin: 1px;
+}
+.oxy-process-preview-cell:nth-child(even) { --rim: #36d8fb; --fill: #06466f; --light: #127fa4; }
+.oxy-process-preview-cell:nth-child(1) { grid-area: 1 / 2 / 5 / 4; }
+.oxy-process-preview-cell:nth-child(2) { grid-area: 1 / 4 / 5 / 6; }
+.oxy-process-preview-cell:nth-child(3) { grid-area: 4 / 1 / 8 / 3; }
+.oxy-process-preview-cell:nth-child(4) { grid-area: 4 / 5 / 8 / 7; }
+.oxy-process-preview-cell:nth-child(5) { grid-area: 7 / 2 / 11 / 4; }
+.oxy-process-preview-cell:nth-child(6) { grid-area: 7 / 4 / 11 / 6; }
+.oxy-process-preview-face {
+  height: 100%;
+  clip-path: var(--hex);
+  background: linear-gradient(145deg, var(--light), var(--fill) 43%, var(--fill) 70%, var(--light));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: .75cqw;
+  padding: 0 2cqw;
+}
+.oxy-process-preview-face svg { width: 4.3cqw; height: 4.3cqw; }
+.oxy-process-preview-face strong { font-size: 2.7cqw; line-height: 1.08; }
+.oxy-process-preview-face span { font-size: 2.1cqw; line-height: 1.24; max-width: 19ch; }
+.oxy-process-preview-brand { grid-area: 4 / 3 / 8 / 5; --light: #d5f8ea; --fill: #fffdf8; color: #093d30; }
+.oxy-process-preview-brand img { width: 90%; height: auto; }
+.oxy-process-preview-cell[aria-pressed="true"], .oxy-process-preview-cell:focus-visible {
+  background: white;
+}
+.oxy-process-preview-cell[aria-pressed="true"] strong,
+.oxy-process-preview-cell:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.oxy-process-preview-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; }
+.oxy-process-preview-controls button { font: inherit; color: white; cursor: pointer; background: transparent; border: 1px solid #81ad96; border-radius: 20px; padding: 5px 12px; }
+.oxy-process-preview-controls button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.oxy-process-preview-panels { display: grid; }
+.oxy-process-preview-panel { grid-area: 1 / 1; min-width: 0; }
+.oxy-process-preview-panel[aria-hidden="true"] { visibility: hidden; }
+.oxy-process-preview-copy { min-width: 0; }
+.oxy-process-preview-badge { display: inline-block; padding: 6px 18px; border-radius: 30px; border: 1px solid var(--process-lime); background: #0e492e; font-size: 13px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.oxy-process-preview h3 { font-size: clamp(31px, 3.45vw, 56px); margin: 14px 0 8px; }
+.oxy-process-preview-copy p { color: #e3eee7; font-size: 16px; line-height: 1.55; margin: 12px 0; }
+.oxy-process-preview-copy .oxy-process-preview-intro { font-size: clamp(18px,1.6vw,25px); color: white; font-weight: 650; }
+.oxy-process-preview-copy ul { padding: 0; margin: 22px 0 28px; list-style: none; }
+.oxy-process-preview-copy li { display: flex; gap: 12px; align-items: baseline; margin: 10px 0; line-height: 1.45; }
+.oxy-process-preview-copy li svg { flex: none; color: var(--process-lime); align-self: flex-start; margin-top: .24em; }
+.oxy-process-preview-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.oxy-process-preview-actions a { display: inline-flex; align-items: center; gap: 16px; border: 1px solid #61d8f7; border-radius: 30px; padding: 12px 20px; background: linear-gradient(160deg,#097cad,#055381); color: white; text-decoration: none; font-weight: 750; }
+.oxy-process-preview-actions a:first-child { border-color: #d9ffb1; background: linear-gradient(145deg,#b6ff68,#91e843); color: #0c2416; }
+.oxy-process-preview-actions a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.oxy-process-preview-actions a:hover { filter: brightness(1.1); }
+@media (max-width: 960px) {
+  .oxy-process-preview-layout { grid-template-columns: 1fr; max-width: 650px; margin: auto; }
+}
+@media (max-width: 560px) {
+  .oxy-process-preview-comb { aspect-ratio: auto; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto; gap: 8px; }
+  .oxy-process-preview-cell:nth-child(n) { grid-area: auto; clip-path: none; border-radius: 15px; padding: 1px; margin: 0; }
+  .oxy-process-preview-cell.oxy-process-preview-brand { grid-column: 1 / -1; grid-row: 1; }
+  .oxy-process-preview-face { clip-path: none; border-radius: 14px; padding: 14px 8px; gap: 6px; }
+  .oxy-process-preview-face svg { width: 22px; height: 22px; }
+  .oxy-process-preview-face strong { font-size: 16px; }
+  .oxy-process-preview-face span { font-size: 13px; }
+  .oxy-process-preview-brand .oxy-process-preview-face { flex-direction: row; gap: 14px; }
+  .oxy-process-preview-brand img { width: 100px; }
+}
+
+/* Keep the original seven-cell geometry; light the selected face from its rim. */
+.oxy-preview-root .oxy-process-preview {
+  background: radial-gradient(ellipse at 18% 62%, #104732, transparent 52%), linear-gradient(108deg,#062e24,#001d18 70%,#073b2e);
+  padding-block: clamp(40px,5.4vw,84px);
+}
+.oxy-preview-root .oxy-process-preview h2 { font-size: clamp(27px,3.45vw,54px); letter-spacing: -.055em; }
+.oxy-preview-root .oxy-process-preview h2 em { color: var(--oxy-lime); }
+.oxy-preview-root .oxy-process-preview-divider { margin: 10px auto clamp(18px,2vw,32px); }
+.oxy-preview-root .oxy-process-preview-layout { gap: clamp(28px,4.2vw,62px); }
+.oxy-preview-root .oxy-process-preview-comb { align-self: center; }
+.oxy-preview-root .oxy-process-preview-cell {
+  --hex-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M47 1.6Q50 0 53 1.6L96 23Q99 24.5 99 28V72Q99 75.5 96 77L53 98.4Q50 100 47 98.4L4 77Q1 75.5 1 72V28Q1 24.5 4 23Z'/%3E%3C/svg%3E");
+  --fill: #074b2a;
+  --light: #348d29;
+  background: linear-gradient(145deg,#e6ffd1 2%,var(--rim) 20%,var(--fill) 54%,var(--rim) 88%);
+  padding: clamp(2px,.32cqw,3px);
+}
+.oxy-preview-root .oxy-process-preview-cell:nth-child(even) { --fill: #084762; --light: #1485a6; }
+.oxy-preview-root .oxy-process-preview-brand { --fill: #f6f9ee; --light: #d9f4e2; color: #173c2c; }
+.oxy-preview-root .oxy-process-preview-face { background: linear-gradient(142deg,var(--light),var(--fill) 48%,var(--fill) 71%,var(--light)); }
+.oxy-preview-root .oxy-process-preview-cell[aria-pressed="true"] { background: #dbff98; }
+.oxy-preview-root .oxy-process-preview-cell[aria-pressed="true"] .oxy-process-preview-face {
+  background: radial-gradient(ellipse at 44% 2%,#e2ffa354,transparent 60%), linear-gradient(142deg,var(--light),var(--fill) 70%,var(--light));
+}
+.oxy-preview-root .oxy-process-preview-cell:focus-visible { background: white; }
+.oxy-preview-root .oxy-process-preview-cell:focus-visible strong { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.oxy-preview-root .oxy-process-preview-copy {
+  padding: clamp(16px,2.2vw,34px);
+  border: 1px solid #d8f8dd2c;
+  border-radius: 24px;
+  background: linear-gradient(128deg,#eefde809,#a5ffba05);
+  box-shadow: inset 0 1px #ffffff0d;
+}
+.oxy-preview-root .oxy-process-preview-controls { color: #d4e7d8; justify-content: space-between; }
+.oxy-preview-root .oxy-process-preview-controls button { min-height: 40px; }
+.oxy-preview-root .oxy-process-preview-badge { color: #d9ffab; font-size: 11px; line-height: 1.4; }
+.oxy-preview-root .oxy-process-preview h3 { font-size: clamp(27px,2.65vw,43px); color: #fffdf4; }
+.oxy-preview-root .oxy-process-preview-copy .oxy-process-preview-intro { font-size: clamp(16px,1.26vw,20px); line-height: 1.4; }
+.oxy-preview-root .oxy-process-preview-copy p, .oxy-preview-root .oxy-process-preview-copy li { font-size: clamp(14px,1vw,16px); }
+.oxy-preview-root .oxy-process-preview-actions a { min-height: 44px; font-size: 14px; }
+
+@media (min-width:561px) {
+  .oxy-preview-root .oxy-process-preview-cell, .oxy-preview-root .oxy-process-preview-face { mask: var(--hex-mask) center / 100% 100% no-repeat; }
+  .oxy-preview-root .oxy-process-preview-face span { font-size: clamp(12px,2.05cqw,15px); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .oxy-preview-root .oxy-process-preview-cell { transition: transform 240ms var(--film-ease), filter 240ms; }
+  .oxy-preview-root .oxy-process-preview-cell:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .oxy-preview-root .oxy-process-preview-cell[aria-pressed="true"] {
+    animation: oxyProcessRim .65s var(--film-ease), oxyProcessActiveGlow 3.2s ease-in-out infinite alternate;
+  }
+  .oxy-preview-root .oxy-process-preview-cell[aria-pressed="true"] .oxy-process-preview-face svg { animation: oxyProcessIcon .45s var(--film-ease); }
+  .oxy-preview-root .oxy-process-preview-panel[aria-hidden="false"] { animation: oxyProcessPanel 320ms var(--film-ease); }
+}
+@keyframes oxyProcessIcon { from { transform: translateY(3px) scale(.94); } }
+@keyframes oxyProcessRim { 0% { background-color: var(--rim); } 40% { background-color: #ffffee; } 100% { background-color: #dbff98; } }
+@keyframes oxyProcessActiveGlow { from { filter: brightness(1); } to { filter: brightness(1.14) drop-shadow(0 0 14px rgba(184, 244, 90, 0.35)); } }
+@keyframes oxyProcessPanel { from { opacity: .4; transform: translateY(6px); } }
+@media (min-width:961px) and (max-width:1100px) {
+  .oxy-preview-root .oxy-process-preview-layout { gap: 18px; }
+  .oxy-preview-root .oxy-process-preview-face span { font-size: 11.5px; }
+}
+@media (max-width:560px) {
+  .oxy-preview-root .oxy-process-preview-layout { gap: 14px; }
+  .oxy-preview-root .oxy-process-preview-cell { padding: 2px; }
+  .oxy-preview-root .oxy-process-preview-cell .oxy-process-preview-face { padding: 10px 7px; }
+  .oxy-preview-root .oxy-process-preview-face strong { font-size: 14px; }
+  .oxy-preview-root .oxy-process-preview-face svg { width: 18px; height: 18px; }
+  .oxy-preview-root .oxy-process-preview-face > span { display: none; }
+  .oxy-preview-root .oxy-process-preview-brand .oxy-process-preview-face { min-height: 44px; }
+  .oxy-preview-root .oxy-process-preview-actions { gap: 8px; }
+  .oxy-preview-root .oxy-process-preview-actions a { font-size: 13px; gap: 8px; padding: 10px 12px; }
+}
+
+.oxy-preview-root .oxy-process-audiences { display: flex; justify-content: center; gap: 8px; margin: 20px auto 28px; }
+.oxy-preview-root .oxy-process-audiences button {
+  min-height: 44px; padding: .55em 1.1em; color: #f1faed;
+  background: #143d32; border: 1px solid #84a897; border-radius: 99px; font: inherit;
+}
+.oxy-preview-root .oxy-process-audiences [aria-pressed="true"] { background: #cafa85; color: #103828; }
+.oxy-preview-root .oxy-process-preview-cell[data-related="true"] { --rim: #d7ffb4; }

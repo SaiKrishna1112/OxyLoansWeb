@@ -1,10 +1,11 @@
 import moment from "moment";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import SideBar from "../../SideBar/SideBar";
 import Header from "../../Header/Header";
 import { Link, useNavigate } from "react-router-dom";
 import FeatherIcon from "feather-icons-react";
 import PhoneInput from "react-phone-number-input";
+import "./Profile.css";
 import { Success, WarningBackendApi } from "../Base UI Elements/SweetAlert";
 import axios from "axios";
 import {
@@ -174,13 +175,22 @@ const Profile = () => {
   });
 
 
+  const [verifyingIfsc, setVerifyingIfsc] = useState(false);
+  const [sendingBankOtp, setSendingBankOtp] = useState(false);
+  const [savingBankDetails, setSavingBankDetails] = useState(false);
+
   const history = useNavigate();
   const handlebankchange = (event) => {
     const { value, name } = event.target;
-    setBankaccountProfile({
-      ...bankaccountprofile,
-      [name]: value,
-    });
+    const nextValue = name === "ifscCode" ? value.toUpperCase() : value;
+    setBankaccountProfile((prev) => ({
+      ...prev,
+      [name]: nextValue,
+      ...(name === "accountNumber" && { accountNumbererror: "" }),
+      ...(name === "ifscCode" && { ifscCodeerror: "" }),
+      ...(name === "moblieNumber" && { moblieNumbererror: "" }),
+      ...(name === "mobileOtp" && { mobileOtperror: "" }),
+    }));
   };
 
 
@@ -411,27 +421,42 @@ const Profile = () => {
     bankaccountprofile.accountNumber,
     bankaccountprofile.confirmAccountNumber,
   ]);
-  const savebankdetailsProfile = () => {
+  const savebankdetailsProfile = async () => {
     if (dashboarddata.isValid === true) {
-      if (bankaccountprofile.mobileOtp === "" || bankaccountprofile.mobileOtp === null) {
-        setBankaccountProfile({
-          ...bankaccountprofile,
+      if (
+        bankaccountprofile.mobileOtp === "" ||
+        bankaccountprofile.mobileOtp === null
+      ) {
+        setBankaccountProfile((prev) => ({
+          ...prev,
           mobileOtperror: "Enter the OTP",
-        });
-      } else {
-        const response = updatebankDetails(bankaccountprofile);
-        response.then((data) => {
-          if (data.request.status === 200) {
-            Success("success", "Bank Details Saved Successfully");
-          } else if (data.response.data.errorCode !== "200") {
-            WarningBackendApi("warning", data.response.data.errorMessage);
-            // toastrWarning(data.response.data.errorMessage, "top-right")
+        }));
+        return;
+      }
 
-          }
-        });
+      setSavingBankDetails(true);
+      try {
+        const data = await updatebankDetails(bankaccountprofile);
+        const status = data?.status ?? data?.request?.status;
+        if (status === 200 && !data?.data?.errorMessage) {
+          Success("success", "Bank Details Saved Successfully");
+        } else {
+          const errMsg =
+            data?.data?.errorMessage ||
+            data?.response?.data?.errorMessage ||
+            "Failed to save bank details";
+          WarningBackendApi("warning", errMsg);
+        }
+      } catch (err) {
+        const errMsg =
+          err?.response?.data?.errorMessage ||
+          err?.message ||
+          "Failed to save bank details";
+        WarningBackendApi("warning", errMsg);
+      } finally {
+        setSavingBankDetails(false);
       }
     }
-
   };
 
   const handleNomineeclick = async (e) => {
@@ -780,47 +805,84 @@ const Profile = () => {
 
 
   const verifyBankAccountAndIfscapi = async () => {
+    const accNum = (bankaccountprofile.accountNumber || "").trim();
+    const confirmAcc = (bankaccountprofile.confirmAccountNumber || "").trim();
+    const ifsc = (bankaccountprofile.ifscCode || "").trim().toUpperCase();
+
+    const accountNumbererror = !accNum ? "Enter the Account Number" : "";
+    const confirmAccountNumbererror = !confirmAcc
+      ? "Enter the Confirm Account Number"
+      : confirmAcc !== accNum
+      ? "Account numbers do not match!"
+      : "";
+    const ifscCodeerror = !ifsc
+      ? "Enter the IFSC Code"
+      : ifsc.length !== 11
+      ? "Please enter valid IFSC code"
+      : "";
+
+    if (accountNumbererror || confirmAccountNumbererror || ifscCodeerror) {
+      setBankaccountProfile((prev) => ({
+        ...prev,
+        accountNumbererror,
+        confirmAccountNumbererror,
+        ifscCodeerror,
+      }));
+      return;
+    }
+
+    setVerifyingIfsc(true);
     try {
-      const data = await verifyBankAccountAndIfsc(bankaccountprofile);
-        console.log(data.data);
-      if (data.request.status === 200) {
-        if (data.data.accountStatus === "VALID" && data.data.accountStatusCode === "ACCOUNT_IS_VALID") {
-          console.log("Success");
-          console.log(data.data.nameAtBank);
-          // toastrSuccess("Account details verified successfully", "top-righ t")
-        
+      const data = await verifyBankAccountAndIfsc({
+        ...bankaccountprofile,
+        accountNumber: accNum,
+        ifscCode: ifsc,
+      });
+      const status = data?.status ?? data?.request?.status;
+
+      if (status === 200 && data?.data) {
+        if (
+          data.data.accountStatus === "VALID" &&
+          data.data.accountStatusCode === "ACCOUNT_IS_VALID"
+        ) {
           setBankaccountProfile((prevProfile) => ({
             ...prevProfile,
-            nameAtBank: data.data.nameAtBank,
-            bankCity: data.data.city,
-            bankName: data.data.bankName,
-            branchName: data.data.branch,
+            nameAtBank: data.data.nameAtBank || "",
+            bankCity: data.data.city || "",
+            bankName: data.data.bankName || "",
+            branchName: data.data.branch || "",
             accountStatusCode: data.data.accountStatusCode,
-            ifscCodeerror: "", // Clear the error on success
+            ifscCodeerror: "",
           }));
-            Success("Success", "Bank Details Verified Successfully");
-
-        } else if (data.data.accountStatusCode === "INVALID_IFSC") {
-          console.log("Invalid IFSC:", data.data.accountStatusCode);
+          Success("Success", "Bank Details Verified Successfully");
+        } else {
+          const failMsg =
+            data.data.message ||
+            data.data.errorMessage ||
+            "Invalid Account Number or IFSC Code";
           setBankaccountProfile((prevProfile) => ({
             ...prevProfile,
-            ifscCodeerror: data.data.message, // Set the error on failure
+            ifscCodeerror: failMsg,
+            accountStatusCode: data.data.accountStatusCode || "",
           }));
-            WarningBackendApi("Warning", data.response.data.errorMessage);
-            // toastrSuccess(data.response.data.errorMessage, "top-right")
+          WarningBackendApi("Warning", failMsg);
         }
-      }
-      else{
-                  WarningBackendApi("warning", data.response.data.errorMessage);
-                  // toastrSuccess(data.response.data.errorMessage, "top-right")
-
-
+      } else {
+        const errMsg =
+          data?.response?.data?.errorMessage ||
+          data?.data?.errorMessage ||
+          "Unable to verify bank account and IFSC";
+        WarningBackendApi("warning", errMsg);
       }
     } catch (error) {
       console.error("Error verifying bank account and IFSC:", error);
-          WarningBackendApi("warning", data.response.data.errorMessage);
-        // toastrSuccess(error.response.data.errorMessage, "top-right")
-
+      const errMsg =
+        error?.response?.data?.errorMessage ||
+        error?.message ||
+        "Unable to verify bank account and IFSC";
+      WarningBackendApi("warning", errMsg);
+    } finally {
+      setVerifyingIfsc(false);
     }
   };
 
@@ -1348,29 +1410,23 @@ const Profile = () => {
   };
 
   const sendotp = async () => {
-    verifybankAccountCashfree()
-    setBankaccountProfile((bankaccountprofile) => ({
-      ...bankaccountprofile,
+    verifybankAccountCashfree();
+    setBankaccountProfile((prev) => ({
+      ...prev,
       moblieNumbererror:
-        bankaccountprofile.moblieNumber === "" ||
-          bankaccountprofile.moblieNumber.length !== 10
+        prev.moblieNumber === "" ||
+        prev.moblieNumber === null ||
+        prev.moblieNumber.length !== 10
           ? "Enter 10 Digit Mobile Number "
           : "",
-
     }));
 
     if (
       bankaccountprofile.moblieNumber !== null &&
       bankaccountprofile.moblieNumber !== "" &&
       bankaccountprofile.moblieNumber.length === 10 &&
-
-
-
-      bankaccountprofile.moblieNumber !== null &&
-      // bankaccountprofile.accountStatusCode !== "ACCOUNT_IS_VALID" && 
-      bankaccountprofile.moblieNumber !== "" &&
       bankaccountprofile.accountNumber !== null &&
-      bankaccountprofile.ifscCode.length === 11 &&
+      bankaccountprofile.ifscCode?.length === 11 &&
       bankaccountprofile.nameAtBank !== "" &&
       bankaccountprofile.nameAtBank !== null &&
       bankaccountprofile.accountNumber !== "" &&
@@ -1383,70 +1439,47 @@ const Profile = () => {
       bankaccountprofile.branchName !== null &&
       bankaccountprofile.branchName !== "" &&
       bankaccountprofile.confirmAccountNumbererror === "" &&
-      bankaccountprofile.moblieNumber.length === 10 &&
       bankaccountprofile.bankCity !== null &&
       bankaccountprofile.bankCity !== ""
     ) {
+      setSendingBankOtp(true);
+      try {
+        const response = await sendMoblieOtp(bankaccountprofile);
+        const status = response?.status ?? response?.request?.status;
+        if (status === 200 && response?.data?.mobileOtpSession) {
+          setdashboarddata((prev) => ({
+            ...prev,
+            sendotpbtn: true,
+            verifyotp: true,
+            sendotpbtnText: "ReSend OTP",
+            sendOtpsession: response.data.mobileOtpSession,
+            isValid: true,
+            submitbankdeatail: true,
+          }));
 
+          setBankaccountProfile((prev) => ({
+            ...prev,
+            mobileOtpSession: response.data.mobileOtpSession,
+          }));
 
-      console.log(bankaccountprofile.moblieNumber,
-        bankaccountprofile.moblieNumber,
-        bankaccountprofile.accountNumber,
-        bankaccountprofile.accountNumber,
-        bankaccountprofile.confirmAccountNumber,
-        bankaccountprofile.confirmAccountNumber,
-        bankaccountprofile.ifscCode,
-        bankaccountprofile.ifscCode,
-        bankaccountprofile.bankName,
-        bankaccountprofile.bankName,
-        bankaccountprofile.branchName,
-        bankaccountprofile.branchName,
-        bankaccountprofile.confirmAccountNumbererror,
-        bankaccountprofile.moblieNumber.length,
-        bankaccountprofile.bankCity,
-        bankaccountprofile.bankCity)
-      const response = await sendMoblieOtp(bankaccountprofile);
-      if (response.request.status === 200) {
-        setdashboarddata({
-          ...dashboarddata,
-          sendotpbtn: true,
-          verifyotp: true,
-          sendotpbtnText: "ReSend OTP",
-          sendOtpsession: response.data.mobileOtpSession,
-          isValid: true,
-          submitbankdeatail: true,
-        });
-
-        setBankaccountProfile({
-          ...bankaccountprofile,
-          mobileOtpSession: response.data.mobileOtpSession,
-        });
-
-        toastrSuccess("Otp Sent Successfully!", "top-right");
-      } else {
-        toastrWarning(response.response.data.errorMessage);
+          toastrSuccess("Otp Sent Successfully!", "top-right");
+        } else {
+          const errMsg =
+            response?.response?.data?.errorMessage ||
+            response?.data?.errorMessage ||
+            "Failed to send OTP";
+          toastrWarning(errMsg);
+        }
+      } catch (err) {
+        const errMsg =
+          err?.response?.data?.errorMessage ||
+          err?.message ||
+          "Failed to send OTP";
+        toastrWarning(errMsg);
+      } finally {
+        setSendingBankOtp(false);
       }
-    } else {
-      console.log("fill bank profile")
-      console.log(bankaccountprofile.moblieNumber,
-        bankaccountprofile.moblieNumber,
-        bankaccountprofile.accountNumber,
-        bankaccountprofile.accountNumber,
-        bankaccountprofile.confirmAccountNumber,
-        bankaccountprofile.confirmAccountNumber,
-        bankaccountprofile.ifscCode,
-        bankaccountprofile.ifscCode,
-        bankaccountprofile.bankName,
-        bankaccountprofile.bankName,
-        bankaccountprofile.branchName,
-        bankaccountprofile.branchName,
-        bankaccountprofile.confirmAccountNumbererror,
-        bankaccountprofile.moblieNumber.length,
-        bankaccountprofile.bankCity,
-        bankaccountprofile.bankCity)
     }
-
-    // verifybankAccountCashfree();
   };
 
   useEffect(() => {
@@ -1467,29 +1500,64 @@ const Profile = () => {
         });
     }
   }, [userProfile.pinCode]);
+  const [activeTab, setActiveTab] = useState("About");
+  const tabRefs = useRef({});
+
+  const PROFILE_TABS = [
+    { key: "About", label: "About", icon: "fa-regular fa-address-card", panelId: "per_details_tab", tabId: "lpf-tab-about" },
+    { key: "Personal", label: "Profile Details", icon: "fa-regular fa-user", panelId: "profile_tab", tabId: "lpf-tab-personal" },
+    { key: "Bank", label: "Bank Account Details", icon: "fa-solid fa-building-columns", panelId: "bankAccount_tab", tabId: "lpf-tab-bank" },
+    { key: "Nominee", label: "Nominee", icon: "fa-solid fa-user-plus", panelId: "nominee_tab", tabId: "lpf-tab-nominee" },
+    { key: "Kyc", label: "Upload KYC", icon: "fa-solid fa-upload", panelId: "uploadKyc_tab", tabId: "lpf-tab-kyc" },
+    { key: "whatapp1", label: "Update Your Number", icon: "fa fa-whatsapp", panelId: "whatapp1", tabId: "lpf-tab-whatsapp" },
+  ];
+
   const openTheActiveTabs = (type) => {
-    var i, j;
-    let tablinks = document.getElementsByClassName("nav-link");
-    let tapPan = document.getElementsByClassName("tab-pane");
-
-    for (i = 0; i < tablinks.length; i++) {
-      if (tablinks[i].classList.contains(type)) {
-        tablinks[i].classList.add("active");
-      } else {
-        tablinks[i].classList.remove("active");
-      }
-    }
-
-    for (j = 0; j < tapPan.length; j++) {
-      if (tapPan[j].classList.contains(type)) {
-        tapPan[j].classList.add("active");
-        tapPan[j].classList.add("show");
-      } else {
-        tapPan[j].classList.remove("active");
-        tapPan[j].classList.remove("show");
-      }
+    setActiveTab(type);
+    const el = tabRefs.current[type];
+    if (el?.scrollIntoView) {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   };
+
+  const handleTabKeyDown = (e, index) => {
+    let nextIndex = null;
+    if (e.key === "ArrowRight") nextIndex = (index + 1) % PROFILE_TABS.length;
+    else if (e.key === "ArrowLeft")
+      nextIndex = (index - 1 + PROFILE_TABS.length) % PROFILE_TABS.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = PROFILE_TABS.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const targetTab = PROFILE_TABS[nextIndex];
+      openTheActiveTabs(targetTab.key);
+      tabRefs.current[targetTab.key]?.focus();
+    }
+  };
+
+  const profileCompleteness = useMemo(() => {
+    const checks = [
+      Boolean(userProfile.firstName || reduxStoreData?.firstName),
+      Boolean(userProfile.dob || reduxStoreData?.dob),
+      Boolean(userProfile.panNumber),
+      Boolean(userProfile.mobileNumber || reduxStoreData?.mobileNumber),
+      Boolean(userProfile.email || reduxStoreData?.email),
+      Boolean(userProfile.city || reduxStoreData?.city),
+      Boolean(bankaccountprofile.accountNumber && bankaccountprofile.ifscCode),
+      Boolean(nomineeDetails.nomineeName && nomineeDetails.accountNo),
+      Boolean(kyc.PanCard && kyc.PanCard.fileName),
+      Boolean(kyc.CHEQUELEAF && kyc.CHEQUELEAF.fileName),
+      Boolean(kyc.aadhar && kyc.aadhar.fileName),
+    ];
+    const done = checks.filter(Boolean).length;
+    const pct = Math.round((done / checks.length) * 100);
+    const kycMissing =
+      !(kyc.PanCard && kyc.PanCard.fileName) ||
+      !(kyc.CHEQUELEAF && kyc.CHEQUELEAF.fileName) ||
+      !(kyc.aadhar && kyc.aadhar.fileName);
+    return { pct, kycMissing };
+  }, [userProfile, reduxStoreData, bankaccountprofile, nomineeDetails, kyc]);
 
   useEffect(() => {
     loadlendernomineeDetails()
@@ -1612,6 +1680,43 @@ const Profile = () => {
       .catch((error) => { });
   }, [kyc.isValid]);
 
+  const hasBankDetails = Boolean(bankaccountprofile.accountNumber);
+  const hasKycVerified = Boolean(
+    kyc.PanCard &&
+      kyc.PanCard.fileName &&
+      kyc.CHEQUELEAF &&
+      kyc.CHEQUELEAF.fileName &&
+      kyc.aadhar &&
+      kyc.aadhar.fileName
+  );
+  const hasNominee = Boolean(nomineeDetails.nomineeName);
+
+  const heroName = reduxStoreData?.length
+    ? reduxStoreData.firstName
+    : dashboarddata.profileData !== null
+    ? dashboarddata.profileData.data.firstName
+    : "";
+  const heroUserId = reduxStoreData?.length
+    ? reduxStoreData.userId
+    : dashboarddata.profileData !== null
+    ? dashboarddata.profileData.data.userId
+    : "LR18";
+  const heroGroupName = reduxStoreData?.length
+    ? reduxStoreData.groupName
+    : dashboarddata.profileData !== null
+    ? dashboarddata.profileData.data.groupName
+    : "NewLender";
+  const heroCity = reduxStoreData?.length
+    ? reduxStoreData.city
+    : dashboarddata.profileData !== null
+    ? dashboarddata.profileData.data.city
+    : "";
+  const heroAddress = reduxStoreData?.length
+    ? reduxStoreData.address
+    : dashboarddata.profileData !== null
+    ? dashboarddata.profileData.data.address
+    : "";
+
   return (
     <>
       <div className="main-wrapper">
@@ -1622,1446 +1727,1679 @@ const Profile = () => {
         <SideBar />
 
         {/* Page Wrapper */}
-
-        <div className="page-wrapper">
-          <div className="content container-fluid">
-            {/* Page Header */}
-            <div className="page-header">
-              <div className="row">
-                <div className="col">
-                  <h3 className="page-title">Profile</h3>
-                  <ul className="breadcrumb">
-                    <li className="breadcrumb-item">
-                      <Link to="/dashboard">Dashboard</Link>
-                    </li>
-                    <li className="breadcrumb-item active">Profile</li>
-                  </ul>
+        <div className="page-wrapper lpf-page">
+          <div className="content container-fluid lpf-content">
+            {/* Top Hero Profile Header Card */}
+            <section className="lpf-hero-card" aria-label="Profile overview">
+              <div className="lpf-hero-left">
+                <div className="lpf-avatar-box">
+                  <img
+                    className="lpf-avatar-img"
+                    alt="User"
+                    src="https://cdn3.iconfinder.com/data/icons/avatars-flat/33/man_5-512.png"
+                  />
+                </div>
+                <div className="lpf-hero-identity">
+                  <h3 className="lpf-hero-name">{heroName || "Lender Profile"}</h3>
+                  <p className="lpf-hero-sub">
+                    LR{heroUserId}, {heroGroupName}
+                  </p>
+                  <div className="lpf-hero-meta-row">
+                    {(heroCity || heroAddress) && (
+                      <span className="lpf-hero-meta-item">
+                        <i className="fas fa-map-marker-alt" aria-hidden="true" />
+                        <span>
+                          {heroCity}
+                          {heroAddress ? (heroCity ? ` · ${heroAddress}` : heroAddress) : ""}
+                        </span>
+                      </span>
+                    )}
+                    {reduxStoreData?.groupName !== "NewLender" &&
+                    reduxStoreDataDashboard?.validityDate !== null &&
+                    reduxStoreDataDashboard?.validityDate !== undefined ? (
+                      <span className="lpf-hero-meta-item">
+                        <i className="fa-solid fa-calendar-days" aria-hidden="true" />
+                        <span>Validity : {reduxStoreDataDashboard.validityDate}</span>
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
               </div>
-            </div>
-            {/* /Page Header */}
-            <div className="row">
-              <div className="col-md-12">
-                <div className="profile-header">
-                  <div className="row align-items-center">
-                    <div className="col-auto profile-image">
-                      <Link to="#">
-                        <img
-                          className="rounded-circle"
-                          alt="User"
-                          src="https://cdn3.iconfinder.com/data/icons/avatars-flat/33/man_5-512.png"
-                        />
-                      </Link>
-                    </div>
-                    <div className="col ms-md-n2 profile-user-info">
-                      <h4 className="user-name mb-0">
-                        {reduxStoreData?.length
-                          ? reduxStoreData.firstName
-                          : dashboarddata.profileData !== null
-                            ? dashboarddata.profileData.data.firstName
-                            : ""}
-                      </h4>
-                      <h6 className="text-muted">
-                        LR
-                        {reduxStoreData?.length
-                          ? reduxStoreData.userId
-                          : dashboarddata.profileData !== null
-                            ? dashboarddata.profileData.data.userId
-                            : "LR18"}
-                        {`, ${reduxStoreData?.length
-                          ? reduxStoreData.groupName
-                          : dashboarddata.profileData !== null
-                            ? dashboarddata.profileData.data.groupName
-                            : "NewLender"
-                          }`}
-                      </h6>
-                      <div className="user-Location">
-                        <i className="fas fa-map-marker-alt" />{" "}
-                        {reduxStoreData?.length
-                          ? reduxStoreData.city
-                          : dashboarddata.profileData !== null
-                            ? dashboarddata.profileData.data.city
-                            : ""}
-                      </div>
-                      <div className="about-text">
-                        {reduxStoreData?.length
-                          ? reduxStoreData.address
-                          : dashboarddata.profileData !== null
-                            ? dashboarddata.profileData.data.address
-                            : ""}
-                      </div>
 
-                      {reduxStoreData?.groupName !== "NewLender" &&
-                        reduxStoreDataDashboard?.validityDate !== null ? (
-                        <div className="user-Location my-1">
-                          <i className="fa-solid fa-calendar-days" /> Validity :
-                          {reduxStoreDataDashboard.validityDate}
+              <div className="lpf-hero-right">
+                <div className="lpf-completeness">
+                  <div className="lpf-comp-head">
+                    <span>Profile Completeness</span>
+                    <span className="lpf-comp-pct">
+                      {profileCompleteness.pct}%
+                    </span>
+                  </div>
+                  <div
+                    className="lpf-comp-track"
+                    role="progressbar"
+                    aria-label="Profile Completeness"
+                    aria-valuenow={profileCompleteness.pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className="lpf-comp-fill"
+                      style={{ width: `${profileCompleteness.pct}%` }}
+                    />
+                  </div>
+                  <div className="lpf-comp-pill">
+                    <i className="fa-solid fa-check" aria-hidden="true" />
+                    <span>
+                      {profileCompleteness.pct === 100
+                        ? "Profile complete!"
+                        : profileCompleteness.kycMissing
+                        ? "Almost complete! Complete your KYC."
+                        : "Almost complete! Finish remaining fields."}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="lpf-edit-hero-btn"
+                  onClick={() => openTheActiveTabs("Personal")}
+                >
+                  <i className="far fa-edit" aria-hidden="true" />
+                  <span>Edit Profile</span>
+                </button>
+              </div>
+            </section>
+
+            {/* Horizontal Single-Row Tabs */}
+            <div className="lpf-tabs-shell">
+              <div
+                className="lpf-tablist"
+                role="tablist"
+                aria-label="Lender profile sections"
+              >
+                {PROFILE_TABS.map((tab, idx) => {
+                  const isSelected = activeTab === tab.key;
+                  return (
+                    <React.Fragment key={tab.key}>
+                      <button
+                        ref={(el) => {
+                          tabRefs.current[tab.key] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        id={tab.tabId}
+                        aria-selected={isSelected}
+                        tabIndex={isSelected ? 0 : -1}
+                        className={`lpf-tab-btn ${tab.key} ${
+                          isSelected ? "active" : ""
+                        }`}
+                        onClick={() => openTheActiveTabs(tab.key)}
+                        onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                      >
+                        <i className={tab.icon} aria-hidden="true" />
+                        <span>{tab.label}</span>
+                      </button>
+                      {idx < PROFILE_TABS.length - 1 && (
+                        <span className="lpf-tab-divider" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tab Panels */}
+            <div className="profile-tab-cont">
+              {/* About Tab */}
+              <div
+                role="tabpanel"
+                id="per_details_tab"
+                aria-labelledby="lpf-tab-about"
+                hidden={activeTab !== "About"}
+              >
+                <div className="lpf-about-grid">
+                  {/* Personal Details Overview Card */}
+                  <div className="lpf-card">
+                    <div className="lpf-card-head">
+                      <div className="lpf-card-head-left">
+                        <span className="lpf-icon-badge" aria-hidden="true">
+                          <i className="fa-solid fa-user" />
+                        </span>
+                        <div>
+                          <h5 className="lpf-card-title">Personal Details</h5>
+                          <p className="lpf-card-sub">
+                            Your basic profile information
+                          </p>
                         </div>
-                      ) : (
-                        ""
+                      </div>
+                      <button
+                        type="button"
+                        className="lpf-edit-pill-btn"
+                        onClick={() => openTheActiveTabs("Personal")}
+                      >
+                        <i className="far fa-edit" aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+
+                    <div className="lpf-info-list">
+                      <div className="lpf-info-row">
+                        <span className="lpf-info-label">Name</span>
+                        <span className="lpf-info-value">
+                          {reduxStoreData?.firstName || "—"}
+                        </span>
+                      </div>
+                      <div className="lpf-info-row">
+                        <span className="lpf-info-label">Date of Birth</span>
+                        <span className="lpf-info-value">
+                          <i
+                            className="fa-regular fa-calendar"
+                            aria-hidden="true"
+                          />
+                          <span>{reduxStoreData?.dob || "—"}</span>
+                        </span>
+                      </div>
+                      <div className="lpf-info-row">
+                        <span className="lpf-info-label">Email ID</span>
+                        <span className="lpf-info-value">
+                          <i
+                            className="fa-regular fa-envelope"
+                            aria-hidden="true"
+                          />
+                          <span>{reduxStoreData?.email || "—"}</span>
+                        </span>
+                      </div>
+                      <div className="lpf-info-row">
+                        <span className="lpf-info-label">Mobile</span>
+                        <span className="lpf-info-value">
+                          <i className="fa-solid fa-phone" aria-hidden="true" />
+                          <span>{reduxStoreData?.mobileNumber || "—"}</span>
+                        </span>
+                      </div>
+                      <div className="lpf-info-row">
+                        <span className="lpf-info-label">Address</span>
+                        <span className="lpf-info-value">
+                          <i
+                            className="fa-solid fa-location-dot"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {reduxStoreData?.address}
+                            {reduxStoreData?.address && reduxStoreData?.city
+                              ? ", "
+                              : ""}
+                            {reduxStoreData?.city}
+                            {!reduxStoreData?.address && !reduxStoreData?.city
+                              ? "—"
+                              : ""}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Quick Status Cards */}
+                  <div className="lpf-status-stack">
+                    <div className="lpf-status-card">
+                      <div className="lpf-status-left">
+                        <span className="lpf-icon-badge" aria-hidden="true">
+                          <i className="fa-solid fa-building-columns" />
+                        </span>
+                        <div>
+                          <h6 className="lpf-status-title">Bank Account</h6>
+                          <p className="lpf-status-sub">
+                            Your bank account details
+                          </p>
+                          <span
+                            className={`lpf-status-badge ${
+                              hasBankDetails ? "is-ok" : "is-pending"
+                            }`}
+                          >
+                            <i
+                              className={`fa-solid ${
+                                hasBankDetails
+                                  ? "fa-circle-check"
+                                  : "fa-clock"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {hasBankDetails
+                                ? "Account verified"
+                                : "Verification Pending"}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="lpf-edit-pill-btn"
+                        onClick={() => openTheActiveTabs("Bank")}
+                      >
+                        <i className="far fa-edit" aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+
+                    <div className="lpf-status-card">
+                      <div className="lpf-status-left">
+                        <span
+                          className="lpf-icon-badge is-violet"
+                          aria-hidden="true"
+                        >
+                          <i className="fa-regular fa-file-lines" />
+                        </span>
+                        <div>
+                          <h6 className="lpf-status-title">KYC</h6>
+                          <p className="lpf-status-sub">
+                            Verify your identity (KYC)
+                          </p>
+                          <span
+                            className={`lpf-status-badge ${
+                              hasKycVerified ? "is-ok" : "is-pending"
+                            }`}
+                          >
+                            <i
+                              className={`fa-solid ${
+                                hasKycVerified
+                                  ? "fa-circle-check"
+                                  : "fa-clock"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {hasKycVerified
+                                ? "Documents Uploaded"
+                                : "Verification Pending"}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="lpf-edit-pill-btn"
+                        onClick={() => openTheActiveTabs("Kyc")}
+                      >
+                        <i className="far fa-edit" aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+
+                    <div className="lpf-status-card">
+                      <div className="lpf-status-left">
+                        <span
+                          className="lpf-icon-badge is-emerald"
+                          aria-hidden="true"
+                        >
+                          <i className="fa-solid fa-users" />
+                        </span>
+                        <div>
+                          <h6 className="lpf-status-title">Nominee</h6>
+                          <p className="lpf-status-sub">Your nominee details</p>
+                          <span
+                            className={`lpf-status-badge ${
+                              hasNominee ? "is-ok" : "is-pending"
+                            }`}
+                          >
+                            <i
+                              className={`fa-solid ${
+                                hasNominee ? "fa-circle-check" : "fa-clock"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {hasNominee ? "Nominee added" : "Nominee Pending"}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="lpf-edit-pill-btn"
+                        onClick={() => openTheActiveTabs("Nominee")}
+                      >
+                        <i className="far fa-edit" aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bank Account Details Tab */}
+              <div
+                role="tabpanel"
+                id="bankAccount_tab"
+                aria-labelledby="lpf-tab-bank"
+                hidden={activeTab !== "Bank"}
+              >
+                <div className="lpf-card">
+                  <div className="lpf-card-head">
+                    <div className="lpf-card-head-left">
+                      <span className="lpf-icon-badge" aria-hidden="true">
+                        <i className="fa-solid fa-building-columns" />
+                      </span>
+                      <div>
+                        <h5 className="lpf-card-title">Bank Account Details</h5>
+                        <p className="lpf-card-sub">
+                          Verify IFSC and update your registered bank account
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lpf-note-banner">
+                    <i className="fa-solid fa-circle-info" aria-hidden="true" />
+                    <div>
+                      <strong>Note:</strong> Please verify your Account Number
+                      and IFSC first. Your remaining bank details will be filled
+                      automatically after verification.
+                    </div>
+                  </div>
+
+                  <div className="lpf-bank-steps" aria-label="Bank verification steps">
+                    <span
+                      className={`lpf-bank-step ${
+                        bankaccountprofile.accountStatusCode === "ACCOUNT_IS_VALID" ||
+                        (bankaccountprofile.nameAtBank && bankaccountprofile.bankName)
+                          ? "is-done"
+                          : "is-active"
+                      }`}
+                    >
+                      <span className="lpf-bank-step-num">
+                        {bankaccountprofile.accountStatusCode === "ACCOUNT_IS_VALID" ||
+                        (bankaccountprofile.nameAtBank && bankaccountprofile.bankName) ? (
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                        ) : (
+                          "1"
+                        )}
+                      </span>
+                      <span>Verify Account &amp; IFSC</span>
+                    </span>
+
+                    <span
+                      className={`lpf-bank-step ${
+                        dashboarddata.isValid
+                          ? "is-done"
+                          : bankaccountprofile.nameAtBank && bankaccountprofile.bankName
+                          ? "is-active"
+                          : ""
+                      }`}
+                    >
+                      <span className="lpf-bank-step-num">
+                        {dashboarddata.isValid ? (
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                        ) : (
+                          "2"
+                        )}
+                      </span>
+                      <span>Send Mobile OTP</span>
+                    </span>
+
+                    <span
+                      className={`lpf-bank-step ${
+                        dashboarddata.submitbankdeatail ? "is-active" : ""
+                      }`}
+                    >
+                      <span className="lpf-bank-step-num">3</span>
+                      <span>Enter OTP &amp; Save</span>
+                    </span>
+                  </div>
+
+                  <div className="lpf-form-grid">
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-accountNumber">
+                        Account Number <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-accountNumber"
+                        type="tel"
+                        className="form-control"
+                        name="accountNumber"
+                        onChange={handlebankchange}
+                        onKeyPress={handleKeyPressNumber}
+                        placeholder="Enter your Account Number"
+                        maxLength={20}
+                        value={bankaccountprofile.accountNumber}
+                      />
+                      {bankaccountprofile.accountNumbererror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.accountNumbererror}
+                        </div>
                       )}
                     </div>
-                    <div className="col-auto profile-btn">
-                      <Link
-                        className="btn btn-primary"
-                        to="#"
-                        onClick={(e) => {
-                          openTheActiveTabs("Personal");
-                        }}
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-confirmAccountNumber">
+                        Confirm Account Number{" "}
+                        <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-confirmAccountNumber"
+                        type="tel"
+                        className="form-control"
+                        name="confirmAccountNumber"
+                        onChange={handlebankchange}
+                        onKeyPress={handleKeyPressNumber}
+                        placeholder="Enter Confirm Account Number"
+                        onPaste={handlePaste}
+                        maxLength={20}
+                        onCopy={handleCopy}
+                        value={bankaccountprofile.confirmAccountNumber}
+                      />
+                      {bankaccountprofile.bankAccountError && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.bankAccountError}
+                        </div>
+                      )}
+                      {nomineeDetails.copyerror && (
+                        <div className="lpf-field-error">
+                          {nomineeDetails.copyerror}
+                        </div>
+                      )}
+                      {bankaccountprofile.confirmAccountNumbererror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.confirmAccountNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-ifscCode">
+                        IFSC Code <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-ifscCode"
+                        type="text"
+                        className="form-control"
+                        name="ifscCode"
+                        onChange={handlebankchange}
+                        onKeyPress={handleKeyPressNumberCapital}
+                        placeholder="Enter your IFSC Code"
+                        maxLength={11}
+                        value={bankaccountprofile.ifscCode}
+                      />
+                      {bankaccountprofile.ifscCodeerror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.ifscCodeerror}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {dashboarddata.verifyotp && (
+                    <div className="lpf-form-actions" style={{ marginBottom: 16 }}>
+                      <button
+                        className="lpf-btn-warning"
+                        type="button"
+                        disabled={verifyingIfsc}
+                        aria-busy={verifyingIfsc}
+                        onClick={verifyBankAccountAndIfscapi}
                       >
-                        <i className="far fa-edit me-1" /> Edit
-                      </Link>
+                        {verifyingIfsc ? (
+                          <>
+                            <span className="lpf-spinner" aria-hidden="true" />
+                            <span>Verifying IFSC...</span>
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-circle-check" aria-hidden="true" />
+                            <span>Verify IFSC</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="lpf-form-grid">
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-nameAtBank">
+                        Name as Per Bank <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-nameAtBank"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter your Name"
+                        name="nameAtBank"
+                        onKeyPress={handleKeyPress}
+                        onChange={handlebankchange}
+                        value={bankaccountprofile.nameAtBank}
+                        readOnly
+                      />
+                      {bankaccountprofile.nameAtBankerror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.nameAtBankerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-bankName">
+                        Bank Name <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-bankName"
+                        type="text"
+                        className="form-control"
+                        name="bankName"
+                        onChange={handlebankchange}
+                        onKeyPress={handleKeyPress}
+                        placeholder="Enter your Bank Name"
+                        value={bankaccountprofile.bankName}
+                        readOnly
+                      />
+                      {bankaccountprofile.bankNameerror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.bankNameerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-branchName">
+                        Branch <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-branchName"
+                        type="text"
+                        className="form-control"
+                        name="branchName"
+                        placeholder="Enter your Branch"
+                        onKeyPress={handleKeyPress}
+                        onChange={handlebankchange}
+                        value={bankaccountprofile.branchName}
+                        readOnly
+                      />
+                      {bankaccountprofile.branchNameerror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.branchNameerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-bankCity">
+                        Bank City <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-bankCity"
+                        type="text"
+                        className="form-control"
+                        name="bankCity"
+                        placeholder="Enter your Bank City"
+                        onChange={handlebankchange}
+                        onKeyPress={handleKeyPress}
+                        value={bankaccountprofile.bankCity}
+                        readOnly
+                      />
+                      {bankaccountprofile.bankCityerror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.bankCityerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-bankMobile">
+                        Mobile Number <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-bankMobile"
+                        type="tel"
+                        className="form-control"
+                        name="moblieNumber"
+                        onKeyPress={handleKeyPressNumber}
+                        placeholder="Enter your Mobile Number"
+                        onChange={handlebankchange}
+                        maxLength={10}
+                        value={bankaccountprofile.moblieNumber}
+                      />
+                      {bankaccountprofile.moblieNumbererror && (
+                        <div className="lpf-field-error">
+                          {bankaccountprofile.moblieNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    {dashboarddata.isValid && (
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-mobileOtp">
+                          Otp <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-mobileOtp"
+                          type="tel"
+                          className="form-control"
+                          name="mobileOtp"
+                          placeholder="Enter your Mobile otp"
+                          onChange={handlebankchange}
+                          value={bankaccountprofile.mobileOtp}
+                          maxLength={6}
+                        />
+                        {bankaccountprofile.mobileOtperror && (
+                          <div className="lpf-field-error">
+                            {bankaccountprofile.mobileOtperror}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lpf-form-actions">
+                    {dashboarddata.sendotpbtn && (
+                      <button
+                        className="lpf-btn-primary"
+                        type="button"
+                        disabled={sendingBankOtp}
+                        aria-busy={sendingBankOtp}
+                        onClick={sendotp}
+                      >
+                        {sendingBankOtp ? (
+                          <>
+                            <span className="lpf-spinner" aria-hidden="true" />
+                            <span>Sending OTP...</span>
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-regular fa-paper-plane" aria-hidden="true" />
+                            <span>{dashboarddata.sendotpbtnText}</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+
+                    {dashboarddata.submitbankdeatail && (
+                      <button
+                        className="lpf-btn-success"
+                        type="button"
+                        disabled={savingBankDetails}
+                        aria-busy={savingBankDetails}
+                        onClick={savebankdetailsProfile}
+                      >
+                        {savingBankDetails ? (
+                          <>
+                            <span className="lpf-spinner" aria-hidden="true" />
+                            <span>Saving...</span>
+                          </>
+                        ) : (
+                          <span>Save Details</span>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Nominee Details Tab */}
+              <div
+                role="tabpanel"
+                id="nominee_tab"
+                aria-labelledby="lpf-tab-nominee"
+                hidden={activeTab !== "Nominee"}
+              >
+                <div className="lpf-card">
+                  <div className="lpf-card-head">
+                    <div className="lpf-card-head-left">
+                      <span
+                        className="lpf-icon-badge is-emerald"
+                        aria-hidden="true"
+                      >
+                        <i className="fa-solid fa-user-plus" />
+                      </span>
+                      <div>
+                        <h5 className="lpf-card-title">Nominee Details</h5>
+                        <p className="lpf-card-sub">
+                          Add or update your registered nominee information
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <form action="#" onSubmit={(e) => handleNomineeclick(e)}>
+                    <div className="lpf-form-grid">
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeName">
+                          Nominee Name <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeName"
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter your Nominee Name"
+                          onKeyPress={handleKeyPress}
+                          value={nomineeDetails.nomineeName}
+                          name="nomineeName"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.nomineeNameerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.nomineeNameerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeRelation">
+                          Relation <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeRelation"
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter your Relation"
+                          onKeyPress={handleKeyPress}
+                          value={nomineeDetails.relation}
+                          name="relation"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.relationerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.relationerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeEmail">
+                          Nominee Email <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeEmail"
+                          type="email"
+                          className="form-control"
+                          placeholder="Enter Nominee Email"
+                          value={nomineeDetails.nomineeEmail}
+                          name="nomineeEmail"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.nomineeEmaileeror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.nomineeEmaileeror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeMobile">
+                          Nominee Mobile Number{" "}
+                          <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeMobile"
+                          type="tel"
+                          maxLength={10}
+                          className="form-control"
+                          placeholder="Enter Nominee mobile no"
+                          onKeyPress={handleKeyPressNumber}
+                          value={nomineeDetails.nomineeMobile}
+                          name="nomineeMobile"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.nomineeMobileerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.nomineeMobileerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeAccountNo">
+                          Nominee Account No{" "}
+                          <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeAccountNo"
+                          type="tel"
+                          className="form-control"
+                          placeholder="Enter Nominee Account No"
+                          value={nomineeDetails.accountNo}
+                          onKeyPress={handleKeyPressNumber}
+                          name="accountNo"
+                          maxLength={18}
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.accountNoerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.accountNoerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeIfsc">
+                          Nominee IFSC Code{" "}
+                          <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeIfsc"
+                          type="tel"
+                          className="form-control"
+                          placeholder="Enter Nominee IFSC Code"
+                          onKeyPress={handleKeyPressNumberCapital}
+                          value={nomineeDetails.nomineeIfsc}
+                          name="nomineeIfsc"
+                          maxLength={11}
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.nomineeIfscerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.nomineeIfscerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeBank">
+                          Nominee Bank Name{" "}
+                          <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeBank"
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Nominee Bank Name"
+                          onKeyPress={handleKeyPress}
+                          value={nomineeDetails.bank}
+                          name="bank"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.bankerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.bankerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeCity">
+                          Nominee City <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeCity"
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Nominee City Name"
+                          onKeyPress={handleKeyPress}
+                          value={nomineeDetails.nomineecity}
+                          name="nomineecity"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.nomineecityerror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.nomineecityerror}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="lpf-field">
+                        <label htmlFor="lpf-nomineeBranch">
+                          Branch <span className="login-danger">*</span>
+                        </label>
+                        <input
+                          id="lpf-nomineeBranch"
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Nominee Branch"
+                          onKeyPress={handleKeyPress}
+                          value={nomineeDetails.branch}
+                          name="branch"
+                          onChange={handlerNominee}
+                        />
+                        {nomineeDetails.brancherror && (
+                          <div className="lpf-field-error">
+                            {nomineeDetails.brancherror}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="lpf-form-actions">
+                      <button
+                        className="lpf-btn-success"
+                        type="submit"
+                        onClick={(e) => handleNomineeclick(e)}
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              {/* Profile Details Edit Tab */}
+              <div
+                role="tabpanel"
+                id="profile_tab"
+                aria-labelledby="lpf-tab-personal"
+                hidden={activeTab !== "Personal"}
+              >
+                <div className="lpf-card">
+                  <div className="lpf-card-head">
+                    <div className="lpf-card-head-left">
+                      <span className="lpf-icon-badge" aria-hidden="true">
+                        <i className="fa-regular fa-user" />
+                      </span>
+                      <div>
+                        <h5 className="lpf-card-title">Personal Details</h5>
+                        <p className="lpf-card-sub">
+                          Update your identity, contact, and address details
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lpf-form-grid">
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-firstName">
+                        First Name <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-firstName"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter First Name"
+                        onKeyPress={handleKeyPress}
+                        onChange={handlechange}
+                        value={userProfile.firstName}
+                        name="firstName"
+                      />
+                      {userProfile.firstNamrror && (
+                        <div className="lpf-field-error">
+                          {userProfile.firstNamrror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-lastName">Last Name</label>
+                      <input
+                        id="lpf-lastName"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Last Name"
+                        onKeyPress={handleKeyPress}
+                        onChange={handlechange}
+                        value={userProfile.lastName}
+                        name="lastName"
+                      />
+                      {userProfile.lastNamerror && (
+                        <div className="lpf-field-error">
+                          {userProfile.lastNamerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-panNumber">
+                        Pan Number <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-panNumber"
+                        type="tel"
+                        className="form-control"
+                        placeholder="Enter PAN Number"
+                        onChange={handlechange}
+                        onKeyPress={handleKeyPressNumberCapital}
+                        value={userProfile.panNumber}
+                        maxLength={10}
+                        name="panNumber"
+                        readOnly={userProfile.panNumber === "" ? false : true}
+                      />
+                      {userProfile.panNumbererror && (
+                        <div className="lpf-field-error">
+                          {userProfile.panNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-aadharNumber">Aadhaar Number</label>
+                      <input
+                        id="lpf-aadharNumber"
+                        type="tel"
+                        className="form-control"
+                        placeholder="Enter Aadhaar Number"
+                        onChange={handlechange}
+                        value={userProfile.aadharNumber}
+                        onKeyPress={handleKeyPressNumber}
+                        maxLength={12}
+                        name="aadharNumber"
+                      />
+                      {userProfile.aadhaarNumbererror && (
+                        <div className="lpf-field-error">
+                          {userProfile.aadhaarNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-dob">
+                        Date of Birth <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-dob"
+                        type={userProfile.dob === "" ? "date" : "text"}
+                        className="form-control"
+                        onChange={handlechange}
+                        value={userProfile.dob}
+                        maxLength={10}
+                        name="dob"
+                        max={new Date().toISOString().split("T")[0]}
+                        readOnly={userProfile.dob === null ? false : true}
+                      />
+                      {userProfile.doberror && (
+                        <div className="lpf-field-error">
+                          {userProfile.doberror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-fatherName">
+                        Father Name <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-fatherName"
+                        type="text"
+                        className="form-control"
+                        onKeyPress={handleKeyPress}
+                        placeholder="Enter Father Name"
+                        onChange={handlechange}
+                        value={userProfile.fatherName}
+                        name="fatherName"
+                      />
+                      {userProfile.fatherNameerror && (
+                        <div className="lpf-field-error">
+                          {userProfile.fatherNameerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-mobileNumber">
+                        Mobile No <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-mobileNumber"
+                        type="tel"
+                        maxLength={10}
+                        className="form-control"
+                        placeholder="Enter Mobile Name"
+                        value={userProfile.mobileNumber}
+                        name="mobileNumber"
+                        readOnly
+                      />
+                      {userProfile.mobileNumbererror && (
+                        <div className="lpf-field-error">
+                          {userProfile.mobileNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-whatsAppNumber">
+                        WhatsApp No <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-whatsAppNumber"
+                        type="tel"
+                        maxLength={12}
+                        className="form-control"
+                        placeholder="Enter WhatsApp"
+                        onChange={handlechange}
+                        onKeyPress={handleKeyPressNumber}
+                        value={userProfile.whatsAppNumber}
+                        name="whatsAppNumber"
+                      />
+                      {userProfile.whatsAppNumbererror && (
+                        <div className="lpf-field-error">
+                          {userProfile.whatsAppNumbererror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-email">
+                        Email ID <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-email"
+                        type="email"
+                        className="form-control"
+                        placeholder="Enter Email Id"
+                        value={userProfile.email}
+                        name="email"
+                        readOnly
+                      />
+                      {userProfile.emailerror && (
+                        <div className="lpf-field-error">
+                          {userProfile.emailerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-permanentAddress">
+                        Residence Address{" "}
+                        <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-permanentAddress"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Residence Address"
+                        onChange={handlechange}
+                        value={userProfile.permanentAddress}
+                        name="permanentAddress"
+                      />
+                      {userProfile.permanentAddresserror && (
+                        <div className="lpf-field-error">
+                          {userProfile.permanentAddresserror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-pinCode">
+                        Pin Code <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-pinCode"
+                        type="number"
+                        className="form-control"
+                        placeholder="Enter Pincode"
+                        maxLength={6}
+                        onChange={handlechange}
+                        value={userProfile.pinCode}
+                        name="pinCode"
+                      />
+                      {userProfile.pinCodeerror && (
+                        <div className="lpf-field-error">
+                          {userProfile.pinCodeerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-address">
+                        Locality <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-address"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Locality"
+                        onChange={handlechange}
+                        value={userProfile.address}
+                        name="address"
+                      />
+                      {userProfile.addresserror && (
+                        <div className="lpf-field-error">
+                          {userProfile.addresserror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-city">
+                        City <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-city"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter City"
+                        onKeyPress={handleKeyPress}
+                        onChange={handlechange}
+                        value={userProfile.city}
+                        name="city"
+                      />
+                      {userProfile.cityer && (
+                        <div className="lpf-field-error">
+                          {userProfile.cityer}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-state">
+                        State <span className="login-danger">*</span>
+                      </label>
+                      <input
+                        id="lpf-state"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter State"
+                        onChange={handlechange}
+                        onKeyPress={handleKeyPress}
+                        value={userProfile.state}
+                        name="state"
+                      />
+                      {userProfile.stateerror && (
+                        <div className="lpf-field-error">
+                          {userProfile.stateerror}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-facebookUrl">Facebook URL</label>
+                      <input
+                        id="lpf-facebookUrl"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Facebook Url"
+                        onChange={handlechange}
+                        value={userProfile.facebookUrl}
+                        name="facebookUrl"
+                      />
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-twitterUrl">Twitter URL</label>
+                      <input
+                        id="lpf-twitterUrl"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Twitter Url"
+                        onChange={handlechange}
+                        value={userProfile.twitterUrl}
+                        name="twitterUrl"
+                      />
+                    </div>
+
+                    <div className="lpf-field">
+                      <label htmlFor="lpf-linkedinUrl">Linkedin URL</label>
+                      <input
+                        id="lpf-linkedinUrl"
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Linkedin Url"
+                        onChange={handlechange}
+                        value={userProfile.linkedinUrl}
+                        name="linkedinUrl"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lpf-form-actions">
+                    <button
+                      className="lpf-btn-primary"
+                      type="button"
+                      onClick={handleprofileUpdate}
+                    >
+                      Save Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Upload KYC Tab */}
+              <div
+                role="tabpanel"
+                id="uploadKyc_tab"
+                aria-labelledby="lpf-tab-kyc"
+                hidden={activeTab !== "Kyc"}
+              >
+                <div className="lpf-card">
+                  <div className="lpf-card-head">
+                    <div className="lpf-card-head-left">
+                      <span
+                        className="lpf-icon-badge is-violet"
+                        aria-hidden="true"
+                      >
+                        <i className="fa-solid fa-upload" />
+                      </span>
+                      <div>
+                        <h5 className="lpf-card-title">Upload KYC</h5>
+                        <p className="lpf-card-sub">
+                          Upload clear images or PDFs for identity verification
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lpf-kyc-grid">
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.PanCard !== undefined &&
+                        kyc.PanCard !== "" &&
+                        kyc.PanCard.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">
+                          Pan Card <span className="star-red">*</span>
+                        </p>
+                      </div>
+                      <input
+                        type="file"
+                        name="pan"
+                        accept="image/*,application/pdf"
+                        id="pan"
+                        className="hide-input"
+                        onChange={handlefileupload}
+                      />
+                      <label htmlFor="pan" className="lpf-kyc-upload-btn">
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.PanCard !== undefined &&
+                      kyc.PanCard !== "" &&
+                      kyc.PanCard.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.PanCard.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Pan</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.CHEQUELEAF !== undefined &&
+                        kyc.CHEQUELEAF !== "" &&
+                        kyc.CHEQUELEAF.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">
+                          Cheque Leaf <span className="star-red">*</span>
+                        </p>
+                      </div>
+                      <input
+                        type="file"
+                        name="CHEQUELEAF"
+                        accept="image/*,application/pdf"
+                        id="CHEQUELEAF"
+                        className="hide-input"
+                        onChange={handlefileupload}
+                      />
+                      <label
+                        htmlFor="CHEQUELEAF"
+                        className="lpf-kyc-upload-btn"
+                      >
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.CHEQUELEAF !== undefined &&
+                      kyc.CHEQUELEAF !== "" &&
+                      kyc.CHEQUELEAF.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.CHEQUELEAF.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Cheque Leaf</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.aadhar !== undefined &&
+                        kyc.aadhar !== "" &&
+                        kyc.aadhar.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">
+                          Aadhaar <span className="star-red">*</span>
+                        </p>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        name="aadhar"
+                        id="aadhar"
+                        className="hide-input"
+                        onChange={handlefileupload}
+                      />
+                      <label htmlFor="aadhar" className="lpf-kyc-upload-btn">
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.aadhar !== undefined &&
+                      kyc.aadhar !== "" &&
+                      kyc.aadhar.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.aadhar.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Aadhaar</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.DRIVINGLICENCE !== undefined &&
+                        kyc.DRIVINGLICENCE !== "" &&
+                        kyc.DRIVINGLICENCE.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">Driving License</p>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        name="DRIVINGLICENCE"
+                        id="license"
+                        className="hide-input"
+                        onChange={handlefileupload}
+                      />
+                      <label htmlFor="license" className="lpf-kyc-upload-btn">
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.DRIVINGLICENCE !== undefined &&
+                      kyc.DRIVINGLICENCE !== "" &&
+                      kyc.DRIVINGLICENCE.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.DRIVINGLICENCE.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Driving License</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.VOTERID !== undefined &&
+                        kyc.VOTERID !== "" &&
+                        kyc.VOTERID.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">Voter ID</p>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        id="VOTERID"
+                        name="VOTERID"
+                        onChange={handlefileupload}
+                        className="hide-input"
+                      />
+                      <label htmlFor="VOTERID" className="lpf-kyc-upload-btn">
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.VOTERID !== undefined &&
+                      kyc.VOTERID !== "" &&
+                      kyc.VOTERID.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.VOTERID.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Voter Id</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`lpf-kyc-tile ${
+                        kyc.Passport !== undefined &&
+                        kyc.Passport !== "" &&
+                        kyc.Passport.fileName
+                          ? "is-uploaded"
+                          : ""
+                      }`}
+                    >
+                      <div className="lpf-kyc-tile-head">
+                        <p className="lpf-kyc-label">Passport</p>
+                      </div>
+                      <input
+                        type="file"
+                        id="Passport"
+                        accept="image/*,application/pdf"
+                        name="Passport"
+                        onChange={handlefileupload}
+                        className="hide-input"
+                      />
+                      <label htmlFor="Passport" className="lpf-kyc-upload-btn">
+                        <FeatherIcon icon="upload" size={14} />
+                        <span>Choose File</span>
+                      </label>
+                      {kyc.Passport !== undefined &&
+                      kyc.Passport !== "" &&
+                      kyc.Passport.fileName ? (
+                        <p className="lpf-kyc-status is-done">
+                          <i className="fa-solid fa-check" aria-hidden="true" />
+                          <span>{kyc.Passport.fileName}</span>
+                        </p>
+                      ) : (
+                        <p className="lpf-kyc-status is-pending">
+                          <i className="fa-solid fa-upload" aria-hidden="true" />
+                          <span>Upload Passport</span>
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
-                <div className="profile-menu">
-                  <ul className="nav nav-tabs nav-tabs-solid">
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link About active"
-                        data-bs-toggle="tab"
-                        to="#per_details_tab"
+              </div>
+
+              {/* Update WhatsApp Number Tab */}
+              <div
+                role="tabpanel"
+                id="whatapp1"
+                aria-labelledby="lpf-tab-whatsapp"
+                hidden={activeTab !== "whatapp1"}
+              >
+                <div className="lpf-card">
+                  <div className="lpf-card-head">
+                    <div className="lpf-card-head-left">
+                      <span
+                        className="lpf-icon-badge is-emerald"
+                        aria-hidden="true"
                       >
-                        <i className="fa-regular fa-address-card"></i> About
-                      </Link>
-                    </li>
-
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link Personal"
-                        data-bs-toggle="tab"
-                        to="#profile_tab"
-                      >
-                        <i className="fa-regular fa-user"></i> Profile Details
-                      </Link>
-                    </li>
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link Bank"
-                        data-bs-toggle="tab"
-                        to="#bankAccount_tab"
-                      >
-                        <i className="fa-solid fa-building-columns"></i> Bank
-                        Account Details
-                      </Link>
-                    </li>
-
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link Nominee"
-                        data-bs-toggle="tab"
-                        to="#nominee_tab"
-                      >
-                        <i className="fa-solid fa-user-plus"></i> Nominee
-                      </Link>
-                    </li>
-
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link Kyc"
-                        data-bs-toggle="tab"
-                        to="#uploadKyc_tab"
-                      >
-                        <i className="fa-solid fa-upload"></i> Upload KYC
-                      </Link>
-                    </li>
-
-                    <li className="nav-item">
-                      <Link
-                        className="nav-link whatapp1"
-                        data-bs-toggle="tab"
-                        to="#whatapp1"
-                      >
-                        <i className="fa fa-whatsapp"></i> Update Your Number
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
-                <div className="tab-content profile-tab-cont">
-                  {/* Personal Details Tab */}
-                  <div
-                    className="tab-pane fade show active"
-                    id="per_details_tab"
-                  >
-                    {/* Personal Details */}
-                    <div className="row">
-                      <div className="col-lg-9">
-                        <div className="card">
-                          <div className="card-body">
-                            <h5 className="card-title d-flex justify-content-between">
-                              <span>Personal Details</span>
-
-                              <Link
-                                className="edit-link"
-                                to="#"
-                                onClick={(e) => {
-                                  openTheActiveTabs("Personal");
-                                }}
-                              >
-                                <i className="far fa-edit me-1" />
-                                Edit
-                              </Link>
-                            </h5>
-                            <div className="row">
-                              <p className="col-sm-3 text-muted text-sm-end mb-0 mb-sm-3">
-                                Name
-                              </p>
-                              <p className="col-sm-9">
-                                {reduxStoreData?.firstName}
-                              </p>
-                            </div>
-                            <div className="row">
-                              <p className="col-sm-3 text-muted text-sm-end mb-0 mb-sm-3">
-                                Date of Birth
-                              </p>
-                              <p className="col-sm-9">{reduxStoreData?.dob}</p>
-                            </div>
-                            <div className="row">
-                              <p className="col-sm-3 text-muted text-sm-end mb-0 mb-sm-3">
-                                Email ID
-                              </p>
-                              <p className="col-sm-9">{reduxStoreData?.email}</p>
-                            </div>
-                            <div className="row">
-                              <p className="col-sm-3 text-muted text-sm-end mb-0 mb-sm-3">
-                                Mobile
-                              </p>
-                              <p className="col-sm-9">
-                                {reduxStoreData?.mobileNumber}
-                              </p>
-                            </div>
-                            <div className="row">
-                              <p className="col-sm-3 text-muted text-sm-end mb-0">
-                                Address
-                              </p>
-                              <p className="col-sm-9 mb-0">
-                                {reduxStoreData?.address}
-                                <br />
-
-                                {reduxStoreData?.city}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-lg-3">
-                        {/* Account Status */}
-                        <div className="card">
-                          <div className="card-body profile-blog">
-                            <h5 className="card-title d-flex justify-content-between">
-                              <span>Bank Account</span>
-                              <Link
-                                className="edit-link"
-                                to="#"
-                                onClick={(e) => {
-                                  openTheActiveTabs("Bank");
-                                }}
-                              >
-                                <i className="far fa-edit me-1" /> Edit
-                              </Link>
-                            </h5>
-                          </div>
-                        </div>
-                        {/* /Account Status */}
-                        {/* Skills */}
-                        <div className="card">
-                          <div className="card-body">
-                            <h5 className="card-title d-flex justify-content-between">
-                              <span>KYC </span>
-                              <Link
-                                className="edit-link"
-                                to="#"
-                                onClick={(e) => {
-                                  openTheActiveTabs("Kyc");
-                                }}
-                              >
-                                <i className="far fa-edit me-1" />
-                                Edit
-                              </Link>
-                            </h5>
-                          </div>
-                        </div>
-                        {/* /Skills */}
-                        <div className="card">
-                          <div className="card-body">
-                            <h5 className="card-title d-flex justify-content-between">
-                              <span>Nominee </span>
-                              <Link
-                                className="edit-link"
-                                to="#"
-                                onClick={(e) => {
-                                  openTheActiveTabs("Nominee");
-                                }}
-                              >
-                                <i className="far fa-edit me-1" />
-                                Edit
-                              </Link>
-                            </h5>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    {/* /Personal Details */}
-                  </div>
-                  {/* /Personal Details Tab */}
-                  {/* Change Password Tab */}
-                  <div id="bankAccount_tab" className="tab-pane fade Bank">
-                    <div className="card">
-                      <div className="card-body">
-                        <h5 className="card-title">Bank Account Details</h5>
-
-                          <div className="text-muted small mb-3">
-                            <strong>Note:</strong> Please verify your Account Number and IFSC first.
-                            Your remaining bank details will be filled automatically after verification.
-                          </div>
-                            <br />
-                        <div className="row">
-                          <div className="col-md-12 col-lg-12">
-                            <div className="row">
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Account Number
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  name="accountNumber"
-                                  onChange={handlebankchange}
-
-                                  onKeyPress={handleKeyPressNumber}
-                                  placeholder=" Enter your Account Number"
-                                  maxLength={20}
-                                  value={bankaccountprofile.accountNumber}
-                                />
-                                {bankaccountprofile.accountNumbererror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.accountNumbererror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Confirm Account Number
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  name="confirmAccountNumber"
-                                  onChange={handlebankchange}
-                                  onKeyPress={handleKeyPressNumber}
-                                  placeholder="Enter Confirm Account Number"
-                                  onPaste={handlePaste}
-                                  maxLength={20}
-                                  onCopy={handleCopy}
-                                  value={
-                                    bankaccountprofile.confirmAccountNumber
-                                  }
-                                />
-                                {bankaccountprofile.bankAccountError && (
-                                  <span className="login-danger">
-                                    {bankaccountprofile.bankAccountError}
-                                  </span>
-                                )}
-                                {nomineeDetails.copyerror && (
-                                  <span className="login-danger">
-                                    {nomineeDetails.copyerror}
-                                  </span>
-                                )}
-                                {bankaccountprofile.confirmAccountNumbererror && (
-                                  <div className="text-danger">
-                                    {
-                                      bankaccountprofile.confirmAccountNumbererror
-                                    }
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  IFSC Code
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  name="ifscCode"
-                                  onChange={handlebankchange}
-                                  onKeyPress={handleKeyPressNumberCapital}
-                                  placeholder=" Enter your IFSC Code"
-                                  maxLength={11}
-                                  value={bankaccountprofile.ifscCode}
-                                />
-                                {bankaccountprofile.ifscCodeerror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.ifscCodeerror}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                                  {dashboarddata.verifyotp && (
-                                  <>
-                                    <button
-                                      className="btn btn-warning form-group col-8 col-md-4 local-forms col-md-2 mx-2"
-                                      style={{ color: "white" }}
-                                      type="submit"
-                                      onClick={verifyBankAccountAndIfscapi}
-                                    >
-                                      {/* {dashboarddata.verifyotpText} */}
-                                      Verify IFSC
-                                    </button>
-                                  </>
-                                )}
-                        <div className="row">
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Name as Per Bank
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder=" Enter your Name"
-                                  name="nameAtBank"
-                                  onKeyPress={handleKeyPress}
-                                  onChange={handlebankchange}
-                                  value={bankaccountprofile.nameAtBank}
-                                  readOnly
-                                />
-                                {bankaccountprofile.nameAtBankerror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.nameAtBankerror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Bank Name
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  name="bankName"
-                                  onChange={handlebankchange}
-                                  onKeyPress={handleKeyPress}
-                                  placeholder=" Enter your Bank Name"
-                                  value={bankaccountprofile.bankName}
-                                  readOnly
-                                />
-                                {bankaccountprofile.bankNameerror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.bankNameerror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Branch
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  name="branchName"
-                                  placeholder=" Enter your Branch"
-                                  onKeyPress={handleKeyPress}
-                                  onChange={handlebankchange}
-                                  value={bankaccountprofile.branchName}
-                                  readOnly
-                                />
-                                {bankaccountprofile.branchNameerror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.branchNameerror}
-                                  </div>
-                                )}               
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Bank city{" "}
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  name="bankCity"
-                                  placeholder=" Enter your Bank City"
-                                  onChange={handlebankchange}
-                                  onKeyPress={handleKeyPress}
-                                  value={bankaccountprofile.bankCity}
-                                  readOnly
-                                />
-                                {bankaccountprofile.bankCityerror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.bankCityerror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-4 local-forms">
-                                <label>
-                                  Mobile Number
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  name="moblieNumber"
-                                  onKeyPress={handleKeyPressNumber}
-                                  placeholder=" Enter your Mobile Number"
-                                  onChange={handlebankchange}
-                                  maxLength={10}
-                                  value={bankaccountprofile.moblieNumber}
-                                />
-                                {bankaccountprofile.moblieNumbererror && (
-                                  <div className="text-danger">
-                                    {bankaccountprofile.moblieNumbererror}
-                                  </div>
-                                )}
-                              </div>
-
-                              {dashboarddata.isValid && (
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Otp <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="tel"
-                                    className="form-control"
-                                    name="mobileOtp"
-                                    placeholder=" Enter your Mobile otp"
-                                    onChange={handlebankchange}
-                                    value={bankaccountprofile.mobileOtp}
-                                    maxLength={6}
-                                  />
-
-                                  {bankaccountprofile.mobileOtperror && (
-                                    <div className="text-danger">
-                                      {bankaccountprofile.mobileOtperror}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-
-
-
-                              <div className="col-12 row">
-                                {dashboarddata.sendotpbtn && (
-                                  <button
-                                    className="btn btn-secondary col-md-2 mx-2"
-                                    type="submit"
-                                    onClick={sendotp}
-                                  >
-                                    {dashboarddata.sendotpbtnText}
-                                  </button>
-                                )}
-
-                                {dashboarddata.submitbankdeatail && (
-                                  <button
-                                    className="btn btn-success col-md-2 mx-2"
-                                    type="submit"
-                                    onClick={savebankdetailsProfile}
-                                  >
-                                    Save Details
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {/* /Change Password Tab */}
-                  {/* Change Nominee Tab */}
-                  <div id="nominee_tab" className="tab-pane fade Nominee">
-                    <div className="card">
-                      <div className="card-body">
-                        <h5 className="card-title">Nominee Details</h5>
-                        <br />
-                        <div className="row">
-                          <div className="col-md-12 col-lg-12">
-                            <form action="#" onSubmit={(e) => handleNomineeclick(e)}>
-                              <div className="row g-3">
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee Name
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder=" Enter your Nominee Name"
-                                    onKeyPress={handleKeyPress}
-                                    value={nomineeDetails.nomineeName}
-                                    name="nomineeName"
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.nomineeNameerror && (
-                                    <div className="error">
-                                      {nomineeDetails.nomineeNameerror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Relation
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder=" Enter your  Relation"
-                                    onKeyPress={handleKeyPress}
-                                    value={nomineeDetails.relation}
-                                    name="relation"
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.relationerror && (
-                                    <div className="error">
-                                      {nomineeDetails.relationerror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee Email
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="email"
-                                    className="form-control"
-                                    placeholder=" Enter  Nominee Email"
-                                    value={nomineeDetails.nomineeEmail}
-                                    name="nomineeEmail"
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.nomineeEmaileeror && (
-                                    <div className="error">
-                                      {nomineeDetails.nomineeEmaileeror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee Mobile Number
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="tel"
-                                    maxLength={10}
-                                    className="form-control"
-                                    placeholder=" Enter  Nominee mobile no "
-                                    onKeyPress={handleKeyPressNumber}
-                                    value={nomineeDetails.nomineeMobile}
-                                    name="nomineeMobile"
-                                    onChange={handlerNominee}
-                                  />
-
-                                  {nomineeDetails.nomineeMobileerror && (
-                                    <div className="error">
-                                      {nomineeDetails.nomineeMobileerror}
-                                    </div>
-                                  )}
-                                </div>
-
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee Account No
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="tel"
-                                    className="form-control"
-                                    placeholder="Enter Nominee  Account No"
-                                    value={nomineeDetails.accountNo}
-                                    onKeyPress={handleKeyPressNumber}
-                                    name="accountNo"
-                                    maxLength={18}
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.accountNoerror && (
-                                    <div className="error">
-                                      {nomineeDetails.accountNoerror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee IFSC Code
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="tel"
-                                    className="form-control"
-                                    placeholder="Enter Nominee IFSC Code"
-                                    onKeyPress={handleKeyPressNumberCapital}
-                                    value={nomineeDetails.nomineeIfsc}
-                                    name="nomineeIfsc"
-                                    maxLength={11}
-                                    onChange={handlerNominee}
-                                  />
-
-                                  {nomineeDetails.nomineeIfscerror && (
-                                    <div className="error">
-                                      {nomineeDetails.nomineeIfscerror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee Bank Name
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder=" Enter Nominee Bank Name"
-                                    onKeyPress={handleKeyPress}
-                                    value={nomineeDetails.bank}
-                                    name="bank"
-                                    onChange={handlerNominee}
-                                  />
-
-                                  {nomineeDetails.bankerror && (
-                                    <div className="error">
-                                      {nomineeDetails.bankerror}
-                                    </div>
-                                  )}
-                                </div>
-
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Nominee City
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Nominee City Name"
-                                    onKeyPress={handleKeyPress}
-                                    value={nomineeDetails.nomineecity}
-                                    name="nomineecity"
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.nomineecityerror && (
-                                    <div className="error">
-                                      {nomineeDetails.nomineecityerror}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="form-group col-12 col-md-4 local-forms">
-                                  <label>
-                                    Branch
-                                    <span className="login-danger">*</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Nominee Branch"
-                                    onKeyPress={handleKeyPress}
-                                    value={nomineeDetails.branch}
-                                    name="branch"
-                                    onChange={handlerNominee}
-                                  />
-                                  {nomineeDetails.brancherror && (
-                                    <div className="error">
-                                      {nomineeDetails.brancherror}
-                                    </div>
-                                  )}
-                                </div>
-
-                                <div className="col-12">
-                                  <button
-                                    className="btn btn-success col-12 col-md-2"
-                                    type="submit"
-                                    // disabled={nomineeDetails.isbtndisable}
-
-                                    onClick={(e) => handleNomineeclick(e)}
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            </form>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Change Nominee Tab */}
-                  {/* ///profile Tab */}
-                  <div id="profile_tab" className="tab-pane fade Personal">
-                    <div className="card">
-                      <div className="card-body">
-                        <h5 className="card-title">Personal Details</h5>
-                        <div className="row">
-                          <div className="col-md-12 col-lg-12 row">
-                            <div className="row mt-3">
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  First Name
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter First Name"
-                                  onKeyPress={handleKeyPress}
-                                  onChange={handlechange}
-                                  value={userProfile.firstName}
-                                  name="firstName"
-                                />
-                                {userProfile.firstNamrror && (
-                                  <div className="text-danger">
-                                    {userProfile.firstNamrror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Last Name
-                                  <span className="login-danger"></span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Last Name"
-                                  onKeyPress={handleKeyPress}
-                                  onChange={handlechange}
-                                  value={userProfile.lastName}
-                                  name="lastName"
-                                />
-                                {userProfile.lastNamerror && (
-                                  <div className="text-danger">
-                                    {userProfile.lastNamerror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Pan Number
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  placeholder="Enter PAN Number"
-                                  onChange={handlechange}
-                                  onKeyPress={handleKeyPressNumberCapital}
-                                  value={userProfile.panNumber}
-                                  maxLength={10}
-                                  name="panNumber"
-                                  readOnly={userProfile.panNumber==="" ? false : true}
-                                />
-
-                                {userProfile.panNumbererror && (
-                                  <div className="text-danger">
-                                    {userProfile.panNumbererror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Aadhaar Number
-                                  <span className="login-danger"></span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  placeholder="Enter Aadhaar Number"
-                                  onChange={handlechange}
-                                  value={userProfile.aadharNumber}
-                                  onKeyPress={handleKeyPressNumber}
-                                  maxLength={12}
-                                  name="aadharNumber"
-                                />
-                                {userProfile.aadhaarNumbererror && (
-                                  <div className="text-danger">
-                                    {userProfile.aadhaarNumbererror}
-                                  </div>
-                                )}
-                                {/* {userProfile.aadharerror != "" ? (
-                                  <div className="error">
-                                    {userProfile.aadharerror}
-                                  </div>
-                                ) : (
-                                  <></>
-                                )} */}
-                              </div>
-
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Date of Birth
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type={userProfile.dob === "" ? "date" : "text"}
-                                  className="form-control "
-                                  onChange={handlechange}
-                                  value={userProfile.dob}
-                                  maxLength={10}
-                                  name="dob"
-                                  max={new Date().toISOString().split("T")[0]}
-                                  readOnly = {userProfile.dob === null ? false : true}
-                                />
-
-                                {userProfile.doberror && (
-                                  <div className="text-danger">
-                                    {userProfile.doberror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Father Name
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  onKeyPress={handleKeyPress}
-                                  placeholder="Enter Father Name"
-                                  onChange={handlechange}
-                                  value={userProfile.fatherName}
-                                  name="fatherName"
-                                />
-                                {userProfile.fatherNameerror && (
-                                  <div className="text-danger">
-                                    {userProfile.fatherNameerror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Mobile No
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  maxLength={10}
-                                  className="form-control"
-                                  placeholder="Enter Mobile Name"
-                                  // onChange={handlechange}
-                                  value={userProfile.mobileNumber}
-                                  name="mobileNumber"
-                                  readOnly
-                                />
-                                {userProfile.mobileNumbererror && (
-                                  <div className="text-danger">
-                                    {userProfile.mobileNumbererror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  WhatsApp No
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="tel"
-                                  maxLength={12}
-                                  className="form-control"
-                                  placeholder="Enter WhatsApp "
-                                  onChange={handlechange}
-                                  onKeyPress={handleKeyPressNumber}
-                                  value={userProfile.whatsAppNumber}
-                                  name="whatsAppNumber"
-                                />
-                                {userProfile.whatsAppNumbererror && (
-                                  <div className="text-danger">
-                                    {userProfile.whatsAppNumbererror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Email ID
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="email"
-                                  className="form-control"
-                                  placeholder="Enter Email Id"
-                                  // onChange={handlechange}
-                                  value={userProfile.email}
-                                  name="email"
-                                  readOnly
-                                />
-
-                                {userProfile.emailerror && (
-                                  <div className="text-danger">
-                                    {userProfile.emailerror}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Residence Address
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Residence Address"
-                                  onChange={handlechange}
-                                  value={userProfile.permanentAddress}
-                                  name="permanentAddress"
-                                />
-                                {userProfile.permanentAddresserror && (
-                                  <div className="text-danger">
-                                    {userProfile.permanentAddresserror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Pin Code
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="number"
-                                  className="form-control"
-                                  placeholder="Enter Pincode"
-                                  maxLength={6}
-                                  onChange={handlechange}
-                                  value={userProfile.pinCode}
-                                  name="pinCode"
-                                />
-                                {userProfile.pinCodeerror && (
-                                  <div className="text-danger">
-                                    {userProfile.pinCodeerror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Locality
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Locality "
-                                  onChange={handlechange}
-                                  value={userProfile.address}
-                                  name="address"
-                                />
-                                {userProfile.addresserror && (
-                                  <div className="text-danger">
-                                    {userProfile.addresserror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  City <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter City "
-                                  onKeyPress={handleKeyPress}
-                                  onChange={handlechange}
-                                  value={userProfile.city}
-                                  name="city"
-                                />
-                                {userProfile.cityer && (
-                                  <div className="text-danger">
-                                    {userProfile.cityer}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  State
-                                  <span className="login-danger">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter State"
-                                  onChange={handlechange}
-                                  onKeyPress={handleKeyPress}
-                                  value={userProfile.state}
-                                  name="state"
-                                />
-                                {userProfile.stateerror && (
-                                  <div className="text-danger">
-                                    {userProfile.stateerror}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Facebook URL
-                                  <span className="login-danger"></span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Facebook Url"
-                                  onChange={handlechange}
-                                  value={userProfile.facebookUrl}
-                                  name="facebookUrl"
-                                />
-                              </div>
-
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Twitter URL
-                                  <span className="login-danger"></span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Twitter Url"
-                                  onChange={handlechange}
-                                  value={userProfile.twitterUrl}
-                                  name="twitterUrl"
-                                />
-                              </div>
-
-                              <div className="form-group col-12 col-sm-4 local-forms">
-                                <label>
-                                  Linkedin URL
-                                  <span className="login-danger"></span>
-                                </label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Linkedin  Url"
-                                  onChange={handlechange}
-                                  value={userProfile.linkedinUrl}
-                                  name="linkedinUrl"
-                                />
-                              </div>
-                              <div className="col-12 ">
-                                <button
-                                  className="btn btn-primary col-md-4 col-12"
-                                  type="submit"
-                                  onClick={handleprofileUpdate}
-                                >
-                                  Save Details
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {/* ///profile Tab */}
-
-                  {/* KycTab */}
-
-                  <div id="uploadKyc_tab" className="tab-pane fade Kyc">
-                    <div className="card">
-                      <div className="card-body">
-                        <h5 className="card-title">Upload KYC</h5>
-                        <div className="row">
-                          <div className="col-md-12 col-lg-12 row">
-                            <div className="row mt-3">
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">
-                                  Pan Card <span className="star-red">*</span>
-                                </p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    name="pan"
-                                    accept="image/*,application/pdf"
-                                    id="pan"
-                                    className="hide-input"
-                                    onChange={handlefileupload}
-                                  />
-                                  <label htmlFor="pan" className="upload">
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-
-                                </div>
-
-                                {console.log(kyc)}
-                                {kyc.PanCard !== undefined &&
-                                  kyc.PanCard !== "" && kyc.PanCard.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.PanCard.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Pan</small>
-                                  </h6>
-                                )}
-                              </div>
-
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">
-                                  Cheque Leaf
-                                  <span className="star-red">*</span>
-                                </p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    name="CHEQUELEAF"
-                                    accept="image/*,application/pdf"
-                                    id="CHEQUELEAF"
-                                    className="hide-input"
-                                    onChange={handlefileupload}
-                                  />
-                                  <label
-                                    htmlFor="CHEQUELEAF"
-                                    className="upload"
-                                  >
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-                                </div>
-                                {kyc.CHEQUELEAF !== undefined &&
-                                  kyc.CHEQUELEAF !== "" && kyc.CHEQUELEAF.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.CHEQUELEAF.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Cheque Leaf</small>
-                                  </h6>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">
-                                  Aadhaar
-                                  <span className="star-red">*</span>
-                                </p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    accept="image/*,application/pdf"
-                                    name="aadhar"
-                                    id="aadhar"
-                                    className="hide-input"
-                                    onChange={handlefileupload}
-                                  />
-                                  <label htmlFor="aadhar" className="upload">
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-                                </div>
-
-                                {kyc.aadhar !== undefined && kyc.aadhar !== "" && kyc.aadhar.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.aadhar.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Aadhaar</small>
-                                  </h6>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">
-                                  Driving License
-                                  {/* <span className="star-red">*</span> */}
-                                </p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    accept="image/*,application/pdf"
-                                    name="DRIVINGLICENCE"
-                                    id="license"
-                                    className="hide-input"
-                                    onChange={handlefileupload}
-                                  />
-                                  <label htmlFor="license" className="upload">
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-                                </div>
-                                {kyc.DRIVINGLICENCE !== undefined &&
-                                  kyc.DRIVINGLICENCE !== "" && kyc.DRIVINGLICENCE.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.DRIVINGLICENCE.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Driving License</small>
-                                  </h6>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">Voter ID</p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    accept="image/*,application/pdf"
-                                    id="VOTERID"
-                                    name="VOTERID"
-                                    onChange={handlefileupload}
-                                    className="hide-input"
-                                  />
-                                  <label htmlFor="VOTERID" className="upload">
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-                                </div>
-
-                                {kyc.VOTERID !== undefined &&
-                                  kyc.VOTERID !== "" && kyc.VOTERID.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.VOTERID.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Voter Id</small>
-                                  </h6>
-                                )}
-                              </div>
-                              <div className="form-group col-12 col-md-6">
-                                <p className="settings-label">
-                                  Passport
-                                  {/* <span className="star-red">*</span> */}
-                                </p>
-                                <div className="settings-btn">
-                                  <input
-                                    type="file"
-                                    id="Passport"
-                                    accept="image/*,application/pdf"
-                                    name="Passport"
-                                    onChange={handlefileupload}
-                                    className="hide-input"
-                                  />
-                                  <label htmlFor="Passport" className="upload">
-                                    <i className="feather-upload">
-                                      <FeatherIcon icon="upload" />
-                                    </i>
-                                  </label>
-                                </div>
-
-                                {kyc.Passport !== undefined &&
-                                  kyc.Passport !== "" && kyc.Passport.fileName ? (
-                                  <h6 className="settings-size text-success">
-                                    <i className="fa-solid fa-check mx-lg-1 "></i>
-                                    <small>{kyc.Passport.fileName}</small>
-                                  </h6>
-                                ) : (
-                                  <h6 className="settings-size text-warning">
-                                    <i className="fa-solid fa-upload mx-lg-1 "></i>
-                                    <small>Upload Passport</small>
-                                  </h6>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div id="whatapp1" className="tab-pane fade Kyc">
-                    <div className="card">
-                      <div className="card-body">
-                        <h5 className="card-title">
-                          {" "}
-                          Update Your Whatapp Number
+                        <i className="fa fa-whatsapp" />
+                      </span>
+                      <div>
+                        <h5 className="lpf-card-title">
+                          Update Your WhatsApp Number
                         </h5>
-                        <div className="row">
-                          <div className="col-md-12 col-lg-12">
-                            {whatappnumber.submit ? (
-                              <>
-                                {" "}
-                                <div className="form-group  col-md-6 col-lg-4">
-                                  {/* <input
-                  className="form-control"
-                  type="number"
-                  name="whatapp"
-                  placeholder="Enter whatapp number"
-                  onChange={handlechangewhatapp}
-                /> */}
-                                  <PhoneInput
-                                    className="phoneinputfiled form-control"
-                                    value={value}
-                                    onChange={setValue}
-                                    defaultCountry="IN"
-                                    maxLength={11}
-                                  />
-
-                                  {whatappnumber.whatapperror && <div className="error">{whatappnumber.whatapperror}</div>}
-                                  <div className="form-group mt-2">
-                                    <button
-                                      className="btn btn-primary btn-block"
-                                      type="submit"
-
-                                      onClick={() =>
-
-                                        sendWhatsappOtpapi1()}
-                                      disabled={valid}
-                                    >
-                                      SEND OTP
-                                    </button>
-                                  </div>
-                                </div>{" "}
-                              </>
-                            ) : (
-                              <>
-                                <div className="form-group  col-md-6 col-lg-4">
-                                  <input
-                                    className="form-control"
-                                    type="tel"
-                                    name="otp"
-                                    maxLength={4}
-                                    placeholder="Enter 4 Digit OTP"
-                                    onKeyPress={handleKeyPressNumber}
-                                    onChange={handlechangewhatapp}
-                                  />{whatappnumber.otperror && <div className="error">{whatappnumber.otperror}</div>}
-
-                                  <div className="form-group mt-2 formdisplay">
-                                    <button
-                                      className="btn btn-secondary btn-block"
-                                      type="submit"
-                                      onClick={sendWhatsappOtpapi111}
-                                    >
-                                      RESEND OTP
-                                    </button>
-                                    <button
-                                      className="btn btn-primary btn-block"
-                                      type="submit"
-                                      onClick={() => verifyWhatsappOtp()}
-                                    >
-                                      VERIFY OTP
-                                    </button>
-                                  </div>
-                                </div>{" "}
-                              </>
-                            )}
-                          </div>
-                        </div>
+                        <p className="lpf-card-sub">
+                          Verify your new WhatsApp number via OTP
+                        </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Kyc Tab End */}
+                  <div className="lpf-whatsapp-box">
+                    {whatappnumber.submit ? (
+                      <>
+                        <PhoneInput
+                          className="phoneinputfiled"
+                          value={value}
+                          onChange={setValue}
+                          defaultCountry="IN"
+                          maxLength={11}
+                        />
+                        {whatappnumber.whatapperror && (
+                          <div className="lpf-field-error">
+                            {whatappnumber.whatapperror}
+                          </div>
+                        )}
+                        <button
+                          className="lpf-btn-primary"
+                          type="button"
+                          onClick={() => sendWhatsappOtpapi1()}
+                          disabled={valid}
+                        >
+                          SEND OTP
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="lpf-field">
+                          <label htmlFor="lpf-whatsappOtp">
+                            Enter 4 Digit OTP
+                          </label>
+                          <input
+                            id="lpf-whatsappOtp"
+                            className="form-control"
+                            type="tel"
+                            name="otp"
+                            maxLength={4}
+                            placeholder="Enter 4 Digit OTP"
+                            onKeyPress={handleKeyPressNumber}
+                            onChange={handlechangewhatapp}
+                          />
+                          {whatappnumber.otperror && (
+                            <div className="lpf-field-error">
+                              {whatappnumber.otperror}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="lpf-form-actions">
+                          <button
+                            className="lpf-btn-secondary"
+                            type="button"
+                            onClick={sendWhatsappOtpapi111}
+                          >
+                            RESEND OTP
+                          </button>
+                          <button
+                            className="lpf-btn-primary"
+                            type="button"
+                            onClick={() => verifyWhatsappOtp()}
+                          >
+                            VERIFY OTP
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

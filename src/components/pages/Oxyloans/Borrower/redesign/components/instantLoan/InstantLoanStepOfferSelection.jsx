@@ -127,7 +127,7 @@ const InstantLoanStepOfferSelection = ({
     panNumber: profileData.panNumber || "CDBPB2737H",
     mobile: profileData.mobile || "9492902990",
     employmentType: profileData.employmentType || "SALARIED",
-    companyName: profileData.companyName || "SRS Fintech Labs Pvt Ltd",
+    companyName: profileData.companyName || "",
     netSalary: salary,
     otherIncome: 0,
     salaryVerificationStatus: "VERIFIED",

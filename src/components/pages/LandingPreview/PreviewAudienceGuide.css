@@ -1,0 +1,78 @@
+.oxy-public-preview .oxy-audience-hero.oxy-public-wave-host {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center;
+  gap: clamp(24px, 5vw, 76px); padding-block: clamp(36px, 5vw, 80px);
+}
+.oxy-public-preview .oxy-audience-hero::after { content: none; }
+.oxy-guide-intro { max-width: 62ch; }
+.oxy-public-preview .oxy-audience-hero h1 { max-width: 15ch; }
+.oxy-guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; }
+.oxy-guide-actions a:first-child { background: #b8f45a; color: #113b29; border-radius: 40px; padding: 12px 20px; font-weight: 700; }
+.oxy-guide-actions a:last-child { color: white; text-decoration: underline; text-underline-offset: 4px; }
+.oxy-guide-content { padding: clamp(28px,4vw,64px) var(--public-gutter); display: grid; gap: clamp(32px,4vw,64px); }
+.oxy-guide-content h2 { color: #123b2b; font: 500 clamp(28px,3vw,44px)/1.1 var(--public-display); margin: 0 0 20px; }
+.oxy-guide-content p { margin: 0; line-height: 1.6; }
+.oxy-guide-risk { padding: 18px 22px; border-left: 3px solid #4c7853; background: #e9f0e3; }
+.oxy-guide-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+.oxy-guide-steps button { padding: 14px; text-align: left; border: 1px solid #cbdbce; border-radius: 8px; background: #fffdf7; color: #123b2b; font: inherit; cursor: pointer; }
+.oxy-guide-steps button span { display: block; margin-bottom: 8px; font-size: .8em; }
+.oxy-guide-steps button[aria-pressed="true"] { background: #123b2b; color: #e1ffc3; }
+#oxy-guide-step { padding: 18px 0; min-height: 4.5em; }
+.oxy-guide-portfolio { display: grid; grid-template-columns: 1fr 1.5fr; gap: 32px; border-block: 1px solid #cbd9ca; padding-block: 32px; }
+.oxy-guide-portfolio a,.oxy-guide-faq { display: inline-block; margin-top: 16px; color: #175637; font-weight: 700; }
+.oxy-guide-portfolio dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
+.oxy-guide-portfolio dd { margin: 4px 0 0; color: #4c6558; }
+.oxy-guide-resources > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.oxy-guide-resources > div a { display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid #cddbcf; background: #fffef8; color: #174332; border-radius: 12px; }
+.oxy-guide-resources h3 { margin: 0; font: 600 1.18rem/1.2 var(--public-display); }
+.oxy-guide-resources svg,.oxy-guide-actions svg { width: .85em; }
+.oxy-preview-root .oxy-gateway-card .oxy-gateway-info { position: relative; z-index: 1; grid-column: 1 / -1; width: 65%; }
+@media (max-width: 720px) {
+  .oxy-public-preview .oxy-audience-hero.oxy-public-wave-host { grid-template-columns: 1fr; }
+  .oxy-guide-steps,.oxy-guide-resources > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .oxy-guide-portfolio { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #oxy-guide-step p { animation: oxyGuideAppear .45s ease-out both; }
+  .oxy-guide-resources > div a { transition: transform .25s ease, border-color .25s ease; }
+  .oxy-guide-resources > div a:hover { transform: translateY(-3px); border-color: #5f8469; }
+}
+@keyframes oxyGuideAppear { from { opacity:.7; transform:translateY(5px); } to { opacity:1; transform:none; } }
+.oxy-guide-questions details { border-top: 1px solid var(--public-line); padding: 16px 0; }
+.oxy-guide-questions summary { cursor: pointer; font-weight: 650; color: #174332; }
+.oxy-guide-questions details p { max-width: 70ch; padding-top: 10px; }
+.oxy-guide-portfolio dl { padding: clamp(16px, 2vw, 28px); border: 1px solid #c7d9c8; background: #eef4ea; border-radius: 14px; }
+.oxy-guide-portfolio dt { font-weight: 700; }
+@media (max-width: 400px) {
+  .oxy-guide-portfolio dl { grid-template-columns: 1fr; }
+}
+
+
+.oxy-audience-hero > .oxy-audience-art {
+  display: block; width: 100%; max-height: 340px; min-width: 0;
+}
+.oxy-preview-root .oxy-gateway-card > .oxy-audience-art {
+  position: absolute; right: 1%; top: 50%; width: 36%; height: auto;
+  transform: translateY(-50%); pointer-events: none;
+}
+@media (max-width: 720px) {
+  .oxy-audience-hero > .oxy-audience-art { max-height: 208px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-audience-art .oxy-art-float { animation: oxyAudienceFloat 7s ease-in-out infinite; }
+  .oxy-audience-art .oxy-art-trace { animation: oxyAudienceTrace 14s linear infinite; }
+  .oxy-public-wave-host:not([data-wave-visible]) .oxy-audience-art :is(.oxy-art-float,.oxy-art-trace) {
+    animation-play-state: paused;
+  }
+}
+@keyframes oxyAudienceFloat { 50% { transform: translateY(-6px); } }
+@keyframes oxyAudienceTrace { to { stroke-dashoffset: -100; } }
+
+.oxy-public-preview .oxy-guide-account {
+  margin: 2rem 0; padding: clamp(18px,3vw,42px); display: grid; grid-template-columns: 1fr 1.2fr;
+  align-items: center; gap: clamp(18px,4vw,60px); border-radius: 20px;
+  background: linear-gradient(135deg,#eaf0e4,#f9f8ef); color: #143a30;
+}
+.oxy-guide-account figcaption { margin-block: .8rem; max-width: 48ch; }
+.oxy-guide-account a { color: #164e39; font-weight: 700; }
+.oxy-guide-account img { width: 100%; height: auto; border: 1px solid #bccebd; border-radius: 10px; box-shadow: 0 12px 26px #133b2e17; }
+@media (max-width: 740px) { .oxy-public-preview .oxy-guide-account { grid-template-columns: 1fr; } }

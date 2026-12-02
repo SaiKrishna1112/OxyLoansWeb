@@ -1,0 +1,1048 @@
+/* ==========================================================================
+   OxyLoans New Lender Sidebar (Scoped .oxy-lender-sidebar / .oxy-lns-*)
+   Does not alter or interfere with legacy .sidebar-menu styles.
+   ========================================================================== */
+
+.oxy-lender-sidebar {
+  --lns-bg: #fcfdff;
+  --lns-surface: #f4f7fb;
+  --lns-surface-hover: #eef2f8;
+  --lns-border: #e2e8f0;
+  --lns-border-subtle: #edf2f7;
+  --lns-text: #0f172a;
+  --lns-text-muted: #475569;
+  --lns-text-subtle: #64748b;
+  --lns-accent: #3d5ee1;
+  --lns-accent-soft: #eef2ff;
+  --lns-accent-border: #c7d2fe;
+  --lns-emerald: #047857;
+  --lns-danger: #dc2626;
+  --lns-danger-soft: #fef2f2;
+  --lns-sb-thumb: #7c8ca3;
+  --lns-sb-thumb-hover: #3d5ee1;
+  --lns-sb-track: transparent;
+  --lns-radius-sm: 8px;
+  --lns-radius-md: 10px;
+  --lns-radius-lg: 13px;
+
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
+  border-inline-end: 1px solid var(--lns-border);
+  box-shadow: 6px 0 30px rgba(15, 23, 42, 0.045);
+  display: flex;
+  flex-direction: column;
+  block-size: calc(100vh - 60px);
+  block-size: calc(100dvh - 60px);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.oxy-lns-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  inline-size: 100%;
+}
+
+/* ---------- Compact Quick Filter Search (Pinned Top) ---------- */
+.oxy-lns-search-wrap {
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--lns-border-subtle);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.oxy-lns-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.oxy-lns-search-icon {
+  position: absolute;
+  inset-inline-start: 10px;
+  font-size: 11.5px;
+  color: var(--lns-text-subtle);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.oxy-lns-search-box:focus-within .oxy-lns-search-icon {
+  color: var(--lns-accent);
+}
+
+.oxy-lns-search-input {
+  inline-size: 100%;
+  block-size: 32px;
+  padding-block: 0;
+  padding-inline: 30px 30px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--lns-text);
+  background: var(--lns-surface);
+  border: 1px solid var(--lns-border);
+  border-radius: 9px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.oxy-lns-search-input::placeholder {
+  color: var(--lns-text-subtle);
+}
+
+.oxy-lns-search-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--lns-accent);
+  box-shadow: 0 0 0 3px rgba(61, 94, 225, 0.14);
+}
+
+.oxy-lns-kbd {
+  position: absolute;
+  inset-inline-end: 7px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--lns-text-subtle);
+  background: #ffffff;
+  border: 1px solid var(--lns-border);
+  pointer-events: none;
+}
+
+.oxy-lns-search-clear {
+  position: absolute;
+  inset-inline-end: 5px;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 0;
+  background: var(--lns-surface-hover);
+  color: var(--lns-text-muted);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.oxy-lns-search-clear:hover {
+  background: var(--lns-border);
+  color: var(--lns-text);
+}
+
+/* ---------- Scrollable Area (Includes Compact Hero Wallet Card + Nav) ---------- */
+.oxy-lns-scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 10px 6px 14px 10px;
+  container-type: scroll-state;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--lns-sb-thumb) var(--lns-sb-track);
+}
+
+.oxy-lns-scroll:hover {
+  --lns-sb-thumb: var(--lns-sb-thumb-hover);
+}
+
+.oxy-lns-scroll::before,
+.oxy-lns-scroll::after {
+  content: "";
+  display: block;
+  position: sticky;
+  block-size: 0.65rem;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.oxy-lns-scroll::before {
+  inset-block-start: -10px;
+  margin-block-end: -0.65rem;
+  background: radial-gradient(
+    farthest-side at 50% 0,
+    rgba(15, 23, 42, 0.14),
+    transparent
+  );
+}
+
+.oxy-lns-scroll::after {
+  inset-block-end: -14px;
+  margin-block-start: -0.65rem;
+  background: radial-gradient(
+    farthest-side at 50% 100%,
+    rgba(15, 23, 42, 0.14),
+    transparent
+  );
+}
+
+@container scroll-state(scrollable: block-start) {
+  .oxy-lns-scroll::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: block-end) {
+  .oxy-lns-scroll::after {
+    opacity: 1;
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  .oxy-lns-scroll {
+    background:
+      linear-gradient(#f9fbfe 30%, transparent) top / 100% 2rem no-repeat local,
+      linear-gradient(transparent, #f9fbfe 70%) bottom / 100% 2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, rgba(15, 23, 42, 0.12), transparent) top / 100% 0.65rem no-repeat,
+      radial-gradient(farthest-side at 50% 100%, rgba(15, 23, 42, 0.12), transparent) bottom / 100% 0.65rem no-repeat,
+      #f9fbfe;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .oxy-lns-scroll {
+    scrollbar-width: auto;
+  }
+
+  .oxy-lns-scroll::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+
+  .oxy-lns-scroll::-webkit-scrollbar-track {
+    background: var(--lns-sb-track);
+    border-radius: 999px;
+  }
+
+  .oxy-lns-scroll::-webkit-scrollbar-thumb {
+    background: var(--lns-sb-thumb);
+    border-radius: 999px;
+  }
+
+  .oxy-lns-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--lns-sb-thumb-hover);
+  }
+}
+
+/* ---------- Compact FinTech Lender & Wallet Card ---------- */
+.oxy-lns-profile-card {
+  position: relative;
+  margin: 0 2px 12px;
+  padding: 10px 11px;
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 48%, #273c75 100%);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: var(--lns-radius-lg);
+  box-shadow:
+    0 8px 20px -8px rgba(15, 23, 42, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.oxy-lns-profile-card::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -28px;
+  inset-inline-end: -24px;
+  inline-size: 88px;
+  block-size: 88px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.4) 0%,
+    rgba(16, 185, 129, 0.14) 55%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.oxy-lns-profile-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+}
+
+.oxy-lns-avatar {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5 0%, #3d5ee1 55%, #0ea5e9 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 3px 10px rgba(61, 94, 225, 0.36);
+}
+
+.oxy-lns-identity {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.oxy-lns-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.oxy-lns-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 4px;
+}
+
+.oxy-lns-name.is-expanded {
+  white-space: normal;
+  word-break: break-word;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.oxy-lns-name-expand {
+  inline-size: 18px;
+  block-size: 18px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e0e7ff;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.oxy-lns-name-expand:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-name.is-truncated:not(.is-expanded):is(:hover, :focus-visible) {
+    text-overflow: clip;
+  }
+
+  .oxy-lns-name.is-truncated:not(.is-expanded):is(:hover, :focus-visible) > span {
+    display: inline-block;
+    margin-inline-start: 100%;
+    translate: calc(1px - 100%);
+    transition: margin-inline-start 2.2s ease-in, translate 2.2s ease-in;
+  }
+}
+
+.oxy-lns-id-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.oxy-lns-id-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #e0e7ff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+
+.oxy-lns-status-dot {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+}
+
+.oxy-lns-tier-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oxy-lns-wallet-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  backdrop-filter: blur(8px);
+}
+
+.oxy-lns-wallet-info {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.oxy-lns-wallet-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+}
+
+.oxy-lns-wallet-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.oxy-lns-add-funds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lns-emerald);
+  color: #ffffff;
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(4, 120, 87, 0.35);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.oxy-lns-add-funds-btn:hover {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.42);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-add-funds-btn i {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .oxy-lns-add-funds-btn:hover i {
+    transform: rotate(90deg) scale(1.1);
+  }
+}
+
+/* ---------- Sections ---------- */
+.oxy-lns-section {
+  margin-block-end: 10px;
+}
+
+.oxy-lns-section:last-child {
+  margin-block-end: 2px;
+}
+
+.oxy-lns-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px 4px;
+}
+
+.oxy-lns-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lns-text-subtle);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.oxy-lns-section-rule {
+  flex: 1;
+  block-size: 1px;
+  background: linear-gradient(90deg, var(--lns-border) 0%, transparent 100%);
+}
+
+.oxy-lns-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Section Tone Variables ---------- */
+.oxy-lns-section[data-tone="indigo"] {
+  --tone-color: #4f46e5;
+  --tone-bg: #eef2ff;
+}
+.oxy-lns-section[data-tone="blue"] {
+  --tone-color: #2563eb;
+  --tone-bg: #eff6ff;
+}
+.oxy-lns-section[data-tone="emerald"] {
+  --tone-color: #059669;
+  --tone-bg: #ecfdf5;
+}
+.oxy-lns-section[data-tone="violet"] {
+  --tone-color: #7c3aed;
+  --tone-bg: #f5f3ff;
+}
+
+/* ---------- Top-Level Items (Link or Button) ---------- */
+.oxy-lns-item-trigger {
+  inline-size: 100%;
+  min-block-size: 35px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--lns-radius-md);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--lns-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.oxy-lns-item-trigger:hover {
+  background: #ffffff;
+  border-color: var(--lns-border);
+  color: var(--lns-text);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.oxy-lns-item-trigger.is-active {
+  background: linear-gradient(90deg, #eef2ff 0%, #f5f7ff 100%);
+  border-color: var(--lns-accent-border);
+  color: #2742b8;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(61, 94, 225, 0.1);
+}
+
+.oxy-lns-item-trigger.is-active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block-start: 6px;
+  inset-block-end: 6px;
+  inline-size: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #4f46e5 0%, #3d5ee1 100%);
+}
+
+.oxy-lns-item-trigger.is-group-active {
+  background: #ffffff;
+  border-color: var(--lns-accent-border);
+  color: #2742b8;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(61, 94, 225, 0.06);
+}
+
+.oxy-lns-icon-box {
+  inline-size: 27px;
+  block-size: 27px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  color: var(--tone-color, var(--lns-text-muted));
+  background: var(--tone-bg, var(--lns-surface));
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.oxy-lns-item-trigger:hover .oxy-lns-icon-box {
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+}
+
+.oxy-lns-item-trigger.is-active .oxy-lns-icon-box,
+.oxy-lns-item-trigger.is-group-active .oxy-lns-icon-box {
+  background: linear-gradient(135deg, #3d5ee1 0%, #4f46e5 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 10px rgba(61, 94, 225, 0.28);
+}
+
+/* ---------- Pointer / Hover Micro-Animations on Icons ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-icon-box {
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-icon-box {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-anim-pulse {
+    animation: oxyIconPulse 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-anim-tilt {
+    animation: oxyIconTilt 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-anim-slide {
+    animation: oxyIconSlide 0.46s ease-in-out;
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-anim-bounce {
+    animation: oxyIconBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .oxy-lns-item-trigger:hover .oxy-lns-anim-ring {
+    animation: oxyIconRing 0.54s ease-in-out;
+  }
+
+  @keyframes oxyIconPulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes oxyIconTilt {
+    0% { transform: rotate(0deg) scale(1); }
+    35% { transform: rotate(-14deg) scale(1.12); }
+    70% { transform: rotate(10deg) scale(1.08); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  @keyframes oxyIconSlide {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes oxyIconBounce {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-3px) scale(1.14); }
+    75% { transform: translateY(1px) scale(0.96); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @keyframes oxyIconRing {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(16deg); }
+    40% { transform: rotate(-14deg); }
+    60% { transform: rotate(10deg); }
+    80% { transform: rotate(-6deg); }
+    100% { transform: rotate(0deg); }
+  }
+}
+
+.oxy-lns-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oxy-lns-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+  flex-shrink: 0;
+}
+
+.oxy-lns-chevron-pill {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--lns-text-subtle);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.oxy-lns-item-trigger:hover .oxy-lns-chevron-pill {
+  background: var(--lns-surface);
+  color: var(--lns-text);
+}
+
+.oxy-lns-chevron {
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-chevron {
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+.oxy-lns-item-trigger[aria-expanded="true"] .oxy-lns-chevron-pill {
+  background: var(--lns-accent-soft);
+  color: var(--lns-accent);
+}
+
+.oxy-lns-item-trigger[aria-expanded="true"] .oxy-lns-chevron {
+  transform: rotate(90deg);
+}
+
+/* ---------- Nested Submenu ---------- */
+.oxy-lns-submenu {
+  list-style: none;
+  margin: 3px 0 6px 21px;
+  padding: 2px 0 2px 11px;
+  border-inline-start: 1.5px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-submenu {
+    animation: oxyLnsSubmenuIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes oxyLnsSubmenuIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.oxy-lns-sublink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 30px;
+  padding: 5px 9px;
+  border-radius: var(--lns-radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--lns-text-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.oxy-lns-sublink:hover {
+  background: #ffffff;
+  color: var(--lns-text);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.oxy-lns-sublink.is-active {
+  background: var(--lns-accent-soft);
+  color: #2742b8;
+  font-weight: 700;
+}
+
+.oxy-lns-subdot {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-subdot {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.18s ease;
+  }
+
+  .oxy-lns-sublink:hover .oxy-lns-subdot {
+    transform: scale(1.35);
+  }
+}
+
+.oxy-lns-sublink:hover .oxy-lns-subdot {
+  background: var(--lns-accent);
+}
+
+.oxy-lns-sublink.is-active .oxy-lns-subdot {
+  background: var(--lns-accent);
+  box-shadow: 0 0 0 3px rgba(61, 94, 225, 0.18);
+}
+
+/* ---------- Empty Filter State ---------- */
+.oxy-lns-empty {
+  padding: 24px 14px;
+  margin: 8px 4px;
+  border-radius: var(--lns-radius-md);
+  background: #ffffff;
+  border: 1px dashed var(--lns-border);
+  text-align: center;
+  color: var(--lns-text-muted);
+  font-size: 12.5px;
+}
+
+.oxy-lns-empty-reset {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--lns-accent-border);
+  background: var(--lns-accent-soft);
+  color: var(--lns-accent);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* ---------- Compact Single-Row Sticky Footer ---------- */
+.oxy-lns-footer {
+  padding: 8px 10px;
+  border-top: 1px solid var(--lns-border);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.oxy-lns-switch-btn {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--lns-border);
+  background: var(--lns-surface);
+  color: var(--lns-text-muted);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.oxy-lns-switch-btn:hover {
+  background: var(--lns-surface-hover);
+  color: var(--lns-text);
+  border-color: #cbd5e1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-switch-btn i {
+    transition: transform 0.25s ease;
+  }
+
+  .oxy-lns-switch-btn:hover i {
+    transform: rotate(-45deg);
+  }
+}
+
+.oxy-lns-signout-link {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #fee2e2;
+  background: var(--lns-danger-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lns-danger);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.oxy-lns-signout-link:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-lns-signout-link i {
+    transition: transform 0.2s ease;
+  }
+
+  .oxy-lns-signout-link:hover i {
+    transform: translateX(2px);
+  }
+}
+
+/* ---------- Keyboard Focus & Forced Colors ---------- */
+.oxy-lender-sidebar :where(a, button, input):focus-visible {
+  outline: 2px solid var(--lns-accent);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .oxy-lns-item-trigger.is-active,
+  .oxy-lns-sublink.is-active {
+    border: 2px solid Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .oxy-lns-profile-card {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ---------- Mobile Drawer Backdrop & Close Control ---------- */
+.oxy-lns-mobile-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px;
+  flex-shrink: 0;
+}
+
+.oxy-lns-mobile-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lns-text-muted);
+}
+
+.oxy-lns-mobile-close {
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1px solid var(--lns-border);
+  background: var(--lns-surface);
+  color: var(--lns-text);
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.oxy-lns-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .oxy-lender-sidebar {
+    width: 274px !important;
+    margin-left: -274px !important;
+    z-index: 1042 !important;
+  }
+
+  .slide-nav .oxy-lender-sidebar {
+    margin-left: 0 !important;
+  }
+
+  .oxy-lns-mobile-header {
+    display: flex;
+  }
+
+  .slide-nav .oxy-lns-backdrop {
+    display: block;
+    position: fixed;
+    inset: 60px 0 0 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 1040;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+
+/* ---------- Mini-Sidebar (Collapsed Desktop Rail) ---------- */
+@media (min-width: 992px) {
+  .mini-sidebar:not(.expand-menu) .oxy-lender-sidebar {
+    width: 78px;
+  }
+
+  .mini-sidebar.expand-menu .oxy-lender-sidebar {
+    width: 259px;
+    box-shadow: 10px 0 32px rgba(15, 23, 42, 0.12);
+  }
+
+  .mini-sidebar:not(.expand-menu) .oxy-lns-profile-card {
+    margin: 0 4px 10px;
+    padding: 8px;
+    align-items: center;
+  }
+
+  .mini-sidebar:not(.expand-menu) .oxy-lns-identity,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-wallet-strip,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-search-wrap,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-section-header,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-label,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-badge,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-chevron-pill,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-submenu,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-switch-text,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-signout-text {
+    display: none;
+  }
+
+  .mini-sidebar:not(.expand-menu) .oxy-lns-footer {
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  .mini-sidebar:not(.expand-menu) .oxy-lns-item-trigger,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-switch-btn,
+  .mini-sidebar:not(.expand-menu) .oxy-lns-signout-link {
+    justify-content: center;
+    padding-inline: 8px;
+    inline-size: 100%;
+  }
+}

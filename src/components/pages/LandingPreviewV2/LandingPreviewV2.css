@@ -1,0 +1,1583 @@
+/* ==========================================================================
+   OxyLoans LandingPreviewV2 — Tactile Dual-Tone FinTech Neumorphism
+   Light Clay (#e6eee7) + Deep Emerald Clay (#0a2d23) + Crisp Specular Rims
+   ========================================================================== */
+
+.oxy-neu-root {
+  /* Light Clay Tokens */
+  --neu-bg: #e6eee7;
+  --neu-surface: #e6eee7;
+  --neu-shadow-dark: #c1cec3;
+  --neu-shadow-light: #ffffff;
+  --neu-out: 9px 9px 18px var(--neu-shadow-dark), -9px -9px 18px var(--neu-shadow-light);
+  --neu-out-sm: 5px 5px 11px var(--neu-shadow-dark), -5px -5px 11px var(--neu-shadow-light);
+  --neu-out-lg: 14px 14px 28px var(--neu-shadow-dark), -14px -14px 28px var(--neu-shadow-light);
+  --neu-in: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+  --neu-in-sm: inset 3px 3px 7px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
+  --neu-rim-light: 1px solid rgba(11, 51, 39, 0.14);
+
+  /* Dark Emerald Clay Tokens (Hero & Showcase) */
+  --neu-dark: #0a2d23;
+  --neu-dark-shadow: #041611;
+  --neu-dark-highlight: #124637;
+  --neu-dark-out: 9px 9px 20px var(--neu-dark-shadow), -9px -9px 20px var(--neu-dark-highlight);
+  --neu-dark-out-sm: 5px 5px 12px var(--neu-dark-shadow), -5px -5px 12px var(--neu-dark-highlight);
+  --neu-dark-in: inset 6px 6px 14px var(--neu-dark-shadow), inset -6px -6px 14px var(--neu-dark-highlight);
+  --neu-dark-rim: 1px solid rgba(200, 249, 121, 0.18);
+
+  /* Brand & Accessible Ink Tokens */
+  --neu-ink: #0c271e;
+  --neu-muted: #345247;
+  --neu-lime: #c8f979;
+  --neu-lime-deep: #8ee02c;
+  --neu-emerald: #0b5c42;
+  --neu-emerald-bright: #147a58;
+  --neu-gold: #d98a1e;
+  --neu-gold-bright: #f7cf68;
+  --neu-radius: 26px;
+  --neu-radius-sm: 16px;
+  --neu-radius-pill: 999px;
+
+  --oxy-font-display: "Fraunces", Georgia, serif;
+  --oxy-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  background: var(--neu-bg);
+  color: var(--neu-ink);
+  font-family: var(--oxy-font-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Override any leaky global uppercase or low-contrast rules */
+.oxy-neu-root p,
+.oxy-neu-root li,
+.oxy-neu-root span,
+.oxy-neu-root small,
+.oxy-neu-root label,
+.oxy-neu-root input,
+.oxy-neu-root button,
+.oxy-neu-root a {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.oxy-neu-root :focus-visible {
+  outline: 3px solid var(--neu-emerald-bright);
+  outline-offset: 3px;
+}
+
+.oxy-neu-hero :focus-visible,
+.oxy-neu-dark-section :focus-visible {
+  outline-color: var(--neu-lime);
+}
+
+.oxy-neu-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.oxy-neu-skip {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-lime);
+  color: var(--neu-ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.oxy-neu-skip:focus {
+  left: 16px;
+}
+
+/* Top Reading Progress Bar */
+.oxy-neu-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neu-emerald-bright), var(--neu-lime), var(--neu-gold-bright));
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   FLOATING NAVBAR SKIN
+   ========================================================================== */
+.oxy-neu-chrome .oxy-floating-nav {
+  background: rgba(230, 238, 231, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(11, 51, 39, 0.1);
+  box-shadow: 0 8px 24px rgba(10, 45, 35, 0.08);
+}
+
+.oxy-neu-chrome .oxy-ticker-strip {
+  background: #062119;
+  color: #e4f3e8;
+}
+
+/* ==========================================================================
+   1. SCULPTED DARK-EMERALD NEUMORPHIC HERO
+   ========================================================================== */
+.oxy-neu-hero {
+  background: var(--neu-dark);
+  color: #f4fbf6;
+  padding: 132px 0 42px;
+  position: relative;
+  overflow: hidden;
+  border-bottom-left-radius: 36px;
+  border-bottom-right-radius: 36px;
+  box-shadow: 0 18px 42px rgba(7, 34, 26, 0.24);
+}
+
+.oxy-neu-hero::before {
+  content: "";
+  position: absolute;
+  inset: -120px auto auto -80px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 249, 121, 0.14) 0%, rgba(10, 45, 35, 0) 68%);
+  pointer-events: none;
+  animation: neuAmbientFloat 11s ease-in-out infinite;
+}
+
+.oxy-neu-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -100px -140px auto;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 207, 104, 0.12) 0%, rgba(10, 45, 35, 0) 68%);
+  pointer-events: none;
+  animation: neuAmbientFloat 14s ease-in-out infinite reverse;
+}
+
+@keyframes neuAmbientFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+}
+
+/* Keep reused .oxy-preview-root sub-widgets transparent inside Neumorphic cradles */
+.oxy-neu-root .oxy-preview-root {
+  background-color: transparent !important;
+  min-height: 0 !important;
+  color: inherit;
+  overflow: visible !important;
+}
+
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title,
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title em,
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title--typed,
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title--typed span {
+  white-space: normal !important;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.oxy-neu-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.oxy-neu-hero-grid > * {
+  min-width: 0;
+  position: relative;
+}
+
+/* Pressed Campaign Pill in Dark Clay */
+.oxy-neu-campaign-well {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-dark);
+  box-shadow: var(--neu-dark-in);
+  border: var(--neu-dark-rim);
+  margin-bottom: 20px;
+}
+
+.oxy-neu-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--neu-lime);
+  box-shadow: 0 0 12px var(--neu-lime);
+  animation: neuPulseDot 2.4s ease-in-out infinite;
+}
+
+@keyframes neuPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: 0.7; }
+}
+
+.oxy-neu-campaign-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #cde3d4;
+}
+
+.oxy-neu-campaign-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--neu-lime);
+  letter-spacing: 0.04em;
+}
+
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title {
+  margin: 0 0 18px;
+  font-size: clamp(2rem, 3.1vw, 2.85rem) !important;
+  line-height: 1.08 !important;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.oxy-neu-root .oxy-neu-hero .oxy-hero-title em {
+  font-family: var(--oxy-font-display);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--neu-lime);
+  display: block;
+  margin-top: 4px;
+}
+
+.oxy-neu-hero-sub {
+  font-size: 1.04rem;
+  line-height: 1.66;
+  color: #d7eae0;
+  max-width: 520px;
+  margin: 0 0 26px;
+}
+
+/* Tactile Hero CTA Row */
+.oxy-neu-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.oxy-neu-btn-lime,
+.oxy-neu-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 24px;
+  border-radius: var(--neu-radius-pill);
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.oxy-neu-btn-lime {
+  background: linear-gradient(145deg, #d7fb93, #a8ea46);
+  color: #072219;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 7px 7px 16px #04150f, -5px -5px 14px rgba(190, 248, 108, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.oxy-neu-btn-lime:hover {
+  transform: translateY(-2px);
+  box-shadow: 9px 9px 20px #03120d, -6px -6px 16px rgba(200, 249, 121, 0.3);
+}
+
+.oxy-neu-btn-lime:active {
+  transform: scale(0.98);
+  box-shadow: inset 3px 3px 8px rgba(10, 45, 35, 0.35), inset -2px -2px 6px rgba(255, 255, 255, 0.5);
+}
+
+.oxy-neu-btn-dark {
+  background: var(--neu-dark);
+  color: #f4fbf6;
+  border: var(--neu-dark-rim);
+  box-shadow: var(--neu-dark-out-sm);
+}
+
+.oxy-neu-btn-dark:hover {
+  transform: translateY(-2px);
+  color: var(--neu-lime);
+}
+
+.oxy-neu-btn-dark:active {
+  transform: scale(0.98);
+  box-shadow: var(--neu-dark-in);
+}
+
+/* Tactile Trust Mini-Pods under CTA */
+.oxy-neu-trust-pods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 540px;
+}
+
+.oxy-neu-trust-pod {
+  background: var(--neu-dark);
+  border-radius: 16px;
+  padding: 11px 12px;
+  border: 1px solid rgba(200, 249, 121, 0.14);
+  box-shadow: var(--neu-dark-out-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.oxy-neu-trust-pod strong {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--neu-lime);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oxy-neu-trust-pod span {
+  font-size: 0.73rem;
+  color: #c7dfd1;
+  line-height: 1.35;
+}
+
+/* Hero Right: Sculpted Neumorphic 3D Theater Bezel */
+.oxy-neu-stage-bezel {
+  background: var(--neu-dark);
+  border-radius: 30px;
+  padding: 16px;
+  box-shadow: var(--neu-dark-out);
+  border: 1px solid rgba(200, 249, 121, 0.2);
+  position: relative;
+}
+
+.oxy-neu-stage-well {
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 34%, #0f3f31 0%, #072019 100%);
+  box-shadow: var(--neu-dark-in);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 10px 14px;
+  overflow: hidden;
+}
+
+/* Refine CinematicHeroScene internals harmoniously inside the bezel */
+.oxy-neu-stage-well .oxy-hero-stage {
+  margin: 0 auto;
+}
+
+.oxy-neu-hero-disclosures {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(200, 249, 121, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.oxy-neu-disclosure-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-dark);
+  color: #dff0e5;
+  border: 1px solid rgba(200, 249, 121, 0.22);
+  box-shadow: var(--neu-dark-out-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.oxy-neu-disclosure-chip:hover {
+  transform: translateY(-1px);
+  color: var(--neu-lime);
+}
+
+.oxy-neu-disclosure-chip:active {
+  box-shadow: var(--neu-dark-in);
+}
+
+/* ==========================================================================
+   SHARED LIGHT CLAY SECTIONS
+   ========================================================================== */
+.oxy-neu-section {
+  padding: 74px 0;
+  position: relative;
+}
+
+.oxy-neu-section--tight {
+  padding: 54px 0;
+}
+
+.oxy-neu-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  border: var(--neu-rim-light);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--neu-emerald);
+  margin-bottom: 14px;
+}
+
+.oxy-neu-heading {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--neu-ink);
+  margin: 0 0 14px;
+}
+
+.oxy-neu-heading em {
+  font-family: var(--oxy-font-display);
+  font-style: italic;
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-lead {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--neu-muted);
+  max-width: 650px;
+  margin: 0 0 34px;
+}
+
+/* Tactile Light Clay Buttons */
+.oxy-neu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 12px 22px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  color: var(--neu-ink);
+  border: 1px solid rgba(11, 51, 39, 0.24);
+  box-shadow: var(--neu-out-sm);
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.oxy-neu-btn:hover {
+  transform: translateY(-2px);
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-btn:active {
+  transform: scale(0.98);
+  box-shadow: var(--neu-in-sm);
+}
+
+.oxy-neu-btn--primary {
+  background: linear-gradient(145deg, #0d6a4c, #074430);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 7px 7px 15px var(--neu-shadow-dark), -5px -5px 12px var(--neu-shadow-light);
+}
+
+.oxy-neu-btn--primary:hover {
+  color: var(--neu-lime);
+}
+
+.oxy-neu-btn--primary:active {
+  box-shadow: inset 4px 4px 10px rgba(3, 24, 17, 0.55), inset -3px -3px 8px rgba(25, 130, 96, 0.3);
+}
+
+/* ==========================================================================
+   2. MILESTONE PODS
+   ========================================================================== */
+.oxy-neu-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.oxy-neu-metric-pod {
+  background: var(--neu-surface);
+  border-radius: var(--neu-radius);
+  padding: 28px 26px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.oxy-neu-metric-pod:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--neu-out-lg);
+}
+
+.oxy-neu-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.oxy-neu-dial-well {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in);
+  border: var(--neu-rim-light);
+  display: grid;
+  place-items: center;
+  color: var(--neu-emerald);
+  font-size: 1.25rem;
+  position: relative;
+}
+
+.oxy-neu-dial-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px dashed rgba(11, 92, 66, 0.28);
+  animation: neuSlowSpin 22s linear infinite;
+}
+
+@keyframes neuSlowSpin {
+  to { transform: rotate(360deg); }
+}
+
+.oxy-neu-metric-badge {
+  padding: 5px 12px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-metric-value {
+  font-family: var(--oxy-font-display);
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  color: var(--neu-ink);
+  line-height: 1.05;
+  margin-top: 6px;
+}
+
+.oxy-neu-metric-label {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-metric-caption {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--neu-muted);
+  margin: 0;
+}
+
+.oxy-neu-metrics-footnote {
+  margin: 18px auto 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--neu-muted);
+}
+
+/* ==========================================================================
+   3. DUAL GATEWAY CARDS (FOR LENDERS / FOR BORROWERS)
+   ========================================================================== */
+.oxy-neu-gateway-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.oxy-neu-gateway-card {
+  background: var(--neu-surface);
+  border-radius: 30px;
+  padding: 32px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 215px;
+  gap: 22px;
+  align-items: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+.oxy-neu-gateway-card:hover {
+  box-shadow: var(--neu-out-lg);
+}
+
+.oxy-neu-gateway-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--neu-emerald);
+  margin-bottom: 12px;
+}
+
+.oxy-neu-gateway-card h3 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--neu-ink);
+  margin: 0 0 10px;
+}
+
+.oxy-neu-gateway-card p {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--neu-muted);
+  margin: 0 0 16px;
+}
+
+.oxy-neu-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.oxy-neu-pressed-chip {
+  padding: 6px 12px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  border: 1px solid rgba(11, 51, 39, 0.12);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.oxy-neu-art-well {
+  border-radius: 24px;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in);
+  border: var(--neu-rim-light);
+  padding: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.oxy-neu-art-well .oxy-audience-art {
+  width: 100%;
+  max-width: 195px;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   4. INTERACTIVE SMART MOVE & NEUMORPHIC P2P ESTIMATOR WORKBENCH
+   ========================================================================== */
+.oxy-neu-workbench {
+  background: var(--neu-surface);
+  border-radius: 34px;
+  padding: 34px;
+  box-shadow: var(--neu-out-lg);
+  border: var(--neu-rim-light);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.oxy-neu-step-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.oxy-neu-step-tab {
+  text-align: left;
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--neu-surface);
+  border: 1px solid rgba(11, 51, 39, 0.16);
+  box-shadow: var(--neu-out-sm);
+  color: var(--neu-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.oxy-neu-step-tab:hover {
+  transform: translateX(3px);
+}
+
+.oxy-neu-step-tab.is-active {
+  box-shadow: var(--neu-in);
+  border-color: var(--neu-emerald);
+}
+
+.oxy-neu-step-num {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-step-tab.is-active .oxy-neu-step-num {
+  background: var(--neu-emerald);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 92, 66, 0.35);
+}
+
+.oxy-neu-step-copy strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--neu-ink);
+  margin-bottom: 3px;
+}
+
+.oxy-neu-step-copy span {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--neu-muted);
+}
+
+.oxy-neu-trust-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Tactile Simulator Panel */
+.oxy-neu-sim-card {
+  background: var(--neu-surface);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: var(--neu-in);
+  border: var(--neu-rim-light);
+}
+
+.oxy-neu-sim-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.oxy-neu-mode-switch {
+  display: inline-flex;
+  padding: 5px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  border: var(--neu-rim-light);
+  gap: 6px;
+}
+
+.oxy-neu-mode-btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: var(--neu-radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--neu-muted);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.oxy-neu-mode-btn.is-active {
+  background: var(--neu-emerald);
+  color: #ffffff;
+  box-shadow: 3px 3px 8px rgba(10, 45, 35, 0.28);
+}
+
+.oxy-neu-slider-block {
+  margin-bottom: 20px;
+}
+
+.oxy-neu-slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.oxy-neu-slider-label span {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--neu-muted);
+}
+
+.oxy-neu-slider-val {
+  padding: 5px 14px;
+  border-radius: var(--neu-radius-pill);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  border: var(--neu-rim-light);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--neu-emerald);
+}
+
+/* Tactile Neumorphic Range Input */
+.oxy-neu-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  border: 1px solid rgba(11, 51, 39, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+.oxy-neu-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #168660, #094a34);
+  border: 2px solid #ffffff;
+  box-shadow: 4px 4px 10px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light);
+  cursor: grab;
+  transition: transform 0.16s ease;
+}
+
+.oxy-neu-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.oxy-neu-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #168660, #094a34);
+  border: 2px solid #ffffff;
+  box-shadow: 4px 4px 10px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light);
+  cursor: grab;
+}
+
+.oxy-neu-readout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 16px;
+}
+
+.oxy-neu-readout-pod {
+  background: var(--neu-surface);
+  border-radius: 18px;
+  padding: 15px 16px;
+  box-shadow: var(--neu-out-sm);
+  border: var(--neu-rim-light);
+}
+
+.oxy-neu-readout-pod small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--neu-muted);
+  margin-bottom: 4px;
+}
+
+.oxy-neu-readout-pod strong {
+  display: block;
+  font-family: var(--oxy-font-display);
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: var(--neu-ink);
+}
+
+.oxy-neu-readout-pod span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--neu-emerald);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.oxy-neu-sim-note {
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--neu-muted);
+  margin: 0 0 16px;
+}
+
+.oxy-neu-sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   5. HEXAGONAL PROCESS CRADLE
+   ========================================================================== */
+.oxy-neu-hex-cradle {
+  padding: 16px 0;
+}
+
+.oxy-neu-hex-cradle .oxy-process-section {
+  background: transparent;
+}
+
+.oxy-neu-hex-cradle .oxy-hex-step-card,
+.oxy-neu-hex-cradle .oxy-process-cta {
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+}
+
+/* ==========================================================================
+   6. PLAN YOUR FINANCES CARDS
+   ========================================================================== */
+.oxy-neu-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.oxy-neu-plan-card {
+  background: var(--neu-surface);
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.oxy-neu-plan-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--neu-out-lg);
+}
+
+.oxy-neu-plan-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.oxy-neu-plan-icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in);
+  border: var(--neu-rim-light);
+  display: grid;
+  place-items: center;
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-plan-card h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: var(--neu-ink);
+}
+
+.oxy-neu-plan-card p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--neu-muted);
+  margin: 0 0 12px;
+}
+
+.oxy-neu-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--neu-emerald);
+  text-decoration: none;
+}
+
+.oxy-neu-inline-link:hover {
+  text-decoration: underline;
+}
+
+.oxy-neu-circle-btn {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  border: 1px solid rgba(11, 51, 39, 0.22);
+  display: grid;
+  place-items: center;
+  color: var(--neu-emerald);
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.oxy-neu-circle-btn:hover {
+  background: var(--neu-emerald);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.oxy-neu-circle-btn:active {
+  box-shadow: var(--neu-in-sm);
+}
+
+/* ==========================================================================
+   7. NEUMORPHIC FAQ ACCORDIONS
+   ========================================================================== */
+.oxy-neu-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.oxy-neu-faq-column {
+  background: var(--neu-surface);
+  border-radius: 28px;
+  padding: 26px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+}
+
+.oxy-neu-faq-col-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.oxy-neu-faq-col-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--neu-ink);
+}
+
+.oxy-neu-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oxy-neu-faq-item {
+  border-radius: 18px;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  border: 1px solid rgba(11, 51, 39, 0.14);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.oxy-neu-faq-item.is-open {
+  box-shadow: var(--neu-in-sm);
+  border-color: rgba(11, 92, 66, 0.34);
+}
+
+.oxy-neu-faq-trigger {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--neu-ink);
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.oxy-neu-faq-plus {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  border: var(--neu-rim-light);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  color: var(--neu-emerald);
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.oxy-neu-faq-item.is-open .oxy-neu-faq-plus {
+  transform: rotate(45deg);
+  background: var(--neu-emerald);
+  color: #ffffff;
+}
+
+.oxy-neu-faq-answer {
+  padding: 0 16px 16px;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--neu-muted);
+}
+
+/* ==========================================================================
+   8. LEADERSHIP & SRS FINTECHLABS SHOWCASE
+   ========================================================================== */
+.oxy-neu-leadership-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.oxy-neu-ceo-card {
+  background: var(--neu-surface);
+  border-radius: 30px;
+  padding: 28px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.oxy-neu-photo-well {
+  border-radius: 22px;
+  padding: 8px;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in);
+  border: var(--neu-rim-light);
+}
+
+.oxy-neu-photo-well img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  display: block;
+  object-fit: cover;
+}
+
+.oxy-neu-ceo-card h3 {
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--neu-ink);
+  margin: 0 0 4px;
+}
+
+.oxy-neu-ceo-name {
+  display: block;
+  font-weight: 800;
+  color: var(--neu-emerald);
+  font-size: 0.94rem;
+}
+
+.oxy-neu-ceo-role {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--neu-muted);
+  margin-bottom: 10px;
+}
+
+.oxy-neu-ceo-card p {
+  font-size: 0.89rem;
+  line-height: 1.6;
+  color: var(--neu-muted);
+  margin: 0 0 16px;
+}
+
+.oxy-neu-about-card {
+  background: var(--neu-dark);
+  color: #f4fbf6;
+  border-radius: 30px;
+  padding: 32px;
+  box-shadow: var(--neu-out-lg);
+  border: 1px solid rgba(200, 249, 121, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.oxy-neu-about-logo {
+  width: 178px;
+  height: auto;
+  display: block;
+}
+
+.oxy-neu-about-card h3 {
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--neu-lime);
+  margin: 0;
+}
+
+.oxy-neu-about-card p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: #d7eae0;
+  margin: 0 0 6px;
+}
+
+/* ==========================================================================
+   9. STORIES & CONTACT BAR & DARK NEUMORPHIC FOOTER
+   ========================================================================== */
+.oxy-neu-stories-wrap {
+  padding: 16px 0;
+}
+
+.oxy-neu-root .oxy-neu-stories-wrap .oxy-testimonials-section {
+  background: transparent !important;
+  padding: 28px 0 40px;
+}
+
+.oxy-neu-root .oxy-neu-stories-wrap .oxy-quote-card {
+  background: var(--neu-surface) !important;
+  box-shadow: var(--neu-out) !important;
+  border: var(--neu-rim-light) !important;
+  border-radius: 28px;
+}
+
+.oxy-neu-root .oxy-neu-stories-wrap .oxy-quote-card.mint-quote {
+  border-left: 4px solid var(--neu-emerald) !important;
+}
+
+.oxy-neu-root .oxy-neu-stories-wrap .oxy-quote-card.lavender-quote {
+  border-left: 4px solid #6b46c1 !important;
+}
+
+.oxy-neu-contact-pill {
+  background: var(--neu-surface);
+  border-radius: 30px;
+  padding: 28px 32px;
+  box-shadow: var(--neu-out);
+  border: var(--neu-rim-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.oxy-neu-contact-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.oxy-neu-contact-left h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  color: var(--neu-ink);
+}
+
+.oxy-neu-contact-left em {
+  font-family: var(--oxy-font-display);
+  font-style: italic;
+  color: var(--neu-emerald);
+}
+
+.oxy-neu-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.oxy-neu-footer {
+  background: var(--neu-dark);
+  color: #f4fbf6;
+  padding: 48px 0 32px;
+  border-top-left-radius: 36px;
+  border-top-right-radius: 36px;
+  margin-top: 32px;
+}
+
+.oxy-neu-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(200, 249, 121, 0.14);
+}
+
+.oxy-neu-footer-brand img {
+  width: 156px;
+  height: auto;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.oxy-neu-footer-brand span {
+  font-size: 0.82rem;
+  color: #cde3d4;
+}
+
+.oxy-neu-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.oxy-neu-footer-nav a {
+  color: #eaf6ee;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.oxy-neu-footer-nav a:hover {
+  color: var(--neu-lime);
+}
+
+.oxy-neu-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.oxy-neu-social-pod {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--neu-dark);
+  box-shadow: var(--neu-dark-out-sm);
+  border: var(--neu-dark-rim);
+  color: #f4fbf6;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.oxy-neu-social-pod:hover {
+  transform: translateY(-2px);
+  color: var(--neu-lime);
+}
+
+/* Override PublicDisclaimer contrast safely on dark emerald */
+.oxy-neu-footer .oxy-public-disclaimer,
+.oxy-neu-footer .oxy-public-disclaimer p,
+.oxy-neu-footer .oxy-public-disclaimer span,
+.oxy-neu-footer .oxy-public-disclaimer li {
+  color: #dceae1 !important;
+  text-transform: none !important;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.oxy-neu-footer-bottom {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(200, 249, 121, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 0.84rem;
+  color: #cde3d4;
+}
+
+.oxy-neu-footer-disclosures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.oxy-neu-footer-disclosures a {
+  color: #eef8f1;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.oxy-neu-footer-disclosures a:hover {
+  color: var(--neu-lime);
+}
+
+/* Back to Top Clay Button */
+.oxy-neu-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--neu-surface);
+  color: var(--neu-emerald);
+  border: 1px solid rgba(11, 51, 39, 0.24);
+  box-shadow: var(--neu-out);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 900;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.oxy-neu-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Accessible Neumorphic Dialog */
+.oxy-neu-dialog {
+  max-width: min(640px, 92vw);
+  width: 100%;
+  border-radius: 28px;
+  background: var(--neu-surface);
+  color: var(--neu-ink);
+  border: 1px solid rgba(11, 51, 39, 0.2);
+  box-shadow: 0 24px 60px rgba(7, 34, 26, 0.35);
+  padding: 28px;
+}
+
+.oxy-neu-dialog::backdrop {
+  background: rgba(6, 26, 20, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+/* ==========================================================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================================================== */
+@media (max-width: 1060px) {
+  .oxy-neu-hero-grid,
+  .oxy-neu-workbench,
+  .oxy-neu-gateway-card,
+  .oxy-neu-leadership-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oxy-neu-gateway-grid,
+  .oxy-neu-plan-grid,
+  .oxy-neu-faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oxy-neu-art-well {
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 767px) {
+  .oxy-neu-hero {
+    padding: 106px 0 32px;
+    border-bottom-left-radius: 26px;
+    border-bottom-right-radius: 26px;
+  }
+
+  .oxy-neu-root .oxy-neu-hero .oxy-hero-title {
+    font-size: clamp(1.52rem, 6.2vw, 2.05rem) !important;
+    line-height: 1.08 !important;
+    overflow-wrap: break-word;
+  }
+
+  .oxy-neu-metrics-grid,
+  .oxy-neu-trust-pods,
+  .oxy-neu-readout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-neu-ceo-card {
+    grid-template-columns: 1fr;
+  }
+
+  .oxy-neu-photo-well {
+    max-width: 190px;
+  }
+
+  .oxy-neu-workbench,
+  .oxy-neu-gateway-card,
+  .oxy-neu-sim-card {
+    padding: 20px;
+  }
+
+  .oxy-neu-plan-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .oxy-neu-stage-bezel {
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .oxy-neu-stage-well {
+    padding: 6px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oxy-neu-hero::before,
+  .oxy-neu-hero::after,
+  .oxy-neu-pulse-dot,
+  .oxy-neu-dial-ring {
+    animation: none !important;
+  }
+
+  .oxy-neu-btn-lime,
+  .oxy-neu-btn-dark,
+  .oxy-neu-btn,
+  .oxy-neu-metric-pod,
+  .oxy-neu-gateway-card,
+  .oxy-neu-step-tab,
+  .oxy-neu-plan-card,
+  .oxy-neu-circle-btn,
+  .oxy-neu-faq-plus,
+  .oxy-neu-top-btn {
+    transition: none !important;
+  }
+}

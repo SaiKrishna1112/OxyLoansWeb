@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Header from "../../../Header/Header";
 import SideBar from "../../../SideBar/SideBar";
 import { Table } from "antd";
@@ -27,8 +27,13 @@ const MyclosedDeals = () => {
     pageSize: 5,
     defaultPageSize: 5,
     statement: "",
+    statementLoading: false,
     modelStatement: false,
   });
+
+  const statementCacheRef = useRef(new Map());
+  const inflightStatementsRef = useRef(new Map());
+  const statementRequestIdRef = useRef(0);
 
   const [filterData, setFilterData] = useState([]); // 🔹 stores filtered data
   const [searchInput, setSearchInput] = useState("");
@@ -71,22 +76,78 @@ const MyclosedDeals = () => {
     fetchDeals();
   }, [myclosedDeals.pageNo, myclosedDeals.pageSize, isFiltering]);
 
+  const fetchDealStatement = (dealId) => {
+    if (statementCacheRef.current.has(dealId)) {
+      return Promise.resolve(statementCacheRef.current.get(dealId));
+    }
+    if (inflightStatementsRef.current.has(dealId)) {
+      return inflightStatementsRef.current.get(dealId);
+    }
+
+    const requestPromise = handelapi(dealId)
+      .then((response) => {
+        if (response?.data) {
+          statementCacheRef.current.set(dealId, response.data);
+        }
+        return response?.data;
+      })
+      .finally(() => {
+        inflightStatementsRef.current.delete(dealId);
+      });
+
+    inflightStatementsRef.current.set(dealId, requestPromise);
+    return requestPromise;
+  };
+
+  const prefetchStatement = (dealId) => {
+    if (!dealId || statementCacheRef.current.has(dealId) || inflightStatementsRef.current.has(dealId)) {
+      return;
+    }
+    fetchDealStatement(dealId).catch(() => {
+      // Prefetch failures are silently ignored; click handler retries if needed.
+    });
+  };
+
   // Handle statement view
   const handelSatement = async (dealId, dealName) => {
-     setmyclosedDeals((prev) => ({
-        ...prev, 
-        // statement: response.data,
+    const requestId = ++statementRequestIdRef.current;
+    const cached = statementCacheRef.current.get(dealId);
+
+    if (cached) {
+      setmyclosedDeals((prev) => ({
+        ...prev,
+        statement: cached,
+        statementLoading: false,
         modelStatement: true,
       }));
+      return;
+    }
+
+    setmyclosedDeals((prev) => ({
+      ...prev,
+      statement: dealName ? { dealName } : "",
+      statementLoading: true,
+      modelStatement: true,
+    }));
+
     try {
-      const response = await handelapi(dealId, dealName);
+      const statementData = await fetchDealStatement(dealId);
+      if (statementRequestIdRef.current !== requestId) return;
+
       setmyclosedDeals((prev) => ({
-        ...prev, 
-        statement: response.data,
-        // modelStatement: false,
+        ...prev,
+        statement: statementData || { dealName, lenderReturns: [] },
+        statementLoading: false,
       }));
     } catch (err) {
       console.error(err);
+      if (statementRequestIdRef.current !== requestId) return;
+
+      setmyclosedDeals((prev) => ({
+        ...prev,
+        statement: { dealName, lenderReturns: [] },
+        statementLoading: false,
+      }));
     }
   };
 
@@ -116,9 +177,11 @@ const MyclosedDeals = () => {
 
   // Close modal
   const hidingStatement = () => {
+    statementRequestIdRef.current += 1;
     setmyclosedDeals((prev) => ({
       ...prev,
       modelStatement: false,
+      statementLoading: false,
     }));
   };
 
@@ -152,8 +215,10 @@ const MyclosedDeals = () => {
       lenderReturnType: data.lenderReturnType,
       Statement: (
         <button
-          type="submit"
+          type="button"
           className="btn  w-70 btn-primary btn-xs"
+          onMouseEnter={() => prefetchStatement(data.dealId)}
+          onFocus={() => prefetchStatement(data.dealId)}
           onClick={() => handelSatement(data.dealId, data.dealName)}
         >
           <i className="fa-regular fa-eye"></i> Statement
@@ -234,7 +299,7 @@ const MyclosedDeals = () => {
                   data={myclosedDeals.statement}
                   open={myclosedDeals.modelStatement}
                   hidingStatement={hidingStatement}
-                  loading={myclosedDeals.loading}
+                  loading={myclosedDeals.statementLoading}
                 />
               )}
 

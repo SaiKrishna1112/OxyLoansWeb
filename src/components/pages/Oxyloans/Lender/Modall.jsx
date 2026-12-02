@@ -57,9 +57,11 @@ export default function Modall({ data, open: propOpen }) {
         <p>
           If you've any queries please write to us <a href="">Click Here</a>{" "}
         </p>
-        <div className="intestdata">
-          <h6>First Interest Date :14/09/2023</h6>
-        </div>
+        {data.data?.firstInterestDate && (
+          <div className="intestdata">
+            <h6>First Interest Date : {data.data.firstInterestDate}</h6>
+          </div>
+        )}
 
         <table>
           <tr className="tablerow">

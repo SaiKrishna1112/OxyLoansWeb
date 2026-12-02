@@ -1,0 +1,568 @@
+/* Only pages opened through the landing preview have this ancestor. */
+.oxy-public-preview {
+  --public-ink: #112f25;
+  --public-forest: #073a2c;
+  --public-paper: #faf8f2;
+  --public-lime: #b8f45a;
+  --public-line: #76958242;
+  --public-gutter: max(clamp(20px, 5vw, 74px), calc((100% - 1290px) / 2));
+  --public-art: url("./media/hero-glass.webp");
+  --public-display: var(--oxy-font-serif, Georgia, serif);
+  --public-sans: var(--oxy-font-sans, "Segoe UI", sans-serif);
+  background: var(--public-paper);
+  color: var(--public-ink);
+  font-family: var(--public-sans);
+  min-height: 100vh;
+}
+.oxy-public-preview[data-art="capital"] { --public-art: url("./media/lending.webp"); }
+.oxy-public-preview[data-art="document"] { --public-art: url("./media/borrowing.webp"); }
+.oxy-public-preview > :is([class$="-page"], .oxy-blog-page-wrapper) {
+  background: var(--public-paper);
+  color: var(--public-ink);
+  font-family: inherit;
+  min-width: 0;
+}
+.oxy-public-preview :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #327352;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #ddffad;
+}
+
+/* Keep account actions and the statutory notice together at the start of the footer. */
+.oxy-public-preview > :has(> .oxy-header-wrapper) { display: flex; flex-direction: column; }
+.oxy-public-preview .oxy-header-wrapper { order: 1; }
+.oxy-public-preview .oxy-landing-footer { order: 2; }
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2) { scroll-margin-top: 86px; }
+.oxy-public-preview { padding-top: 86px; background: linear-gradient(#03271f 0 86px, var(--public-paper) 86px); }
+@media (max-width: 1050px) {
+  .oxy-public-preview { padding-top: 76px; background: linear-gradient(#03271f 0 76px, var(--public-paper) 76px); }
+}
+/* The existing heading, introduction, and controls stay together in every masthead. */
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero) {
+  isolation: isolate;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-height: clamp(258px, 25vw, 415px);
+  padding: clamp(56px, 5.4vw, 86px) var(--public-gutter) clamp(38px, 4.4vw, 70px);
+  text-align: left;
+  color: #fffdf4;
+  background: radial-gradient(ellipse at 79% 52%, #28613f 0, #10432e 28%, transparent 59%),
+    linear-gradient(116deg, #001d17, #07372a 65%, #0c4934);
+  border: 0;
+}
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -25% -8% -65% 28%;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse at 64% 40%, transparent 0 23px, #a9d99024 24px, transparent 25px 40px);
+  transform: rotate(-17deg);
+  opacity: .8;
+  pointer-events: none;
+}
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7% var(--public-gutter) 6% auto;
+  width: min(32%, 420px);
+  height: auto;
+  border-radius: 0;
+  background: var(--public-art) center / contain no-repeat;
+  filter: drop-shadow(0 18px 18px #001d1970);
+  pointer-events: none;
+}
+.oxy-public-preview :is([class$="-hero-inner"], .oxy-emi-hero-container, .oxy-faq-hero-center) {
+  width: min(65%, 800px);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  align-items: flex-start;
+}
+.oxy-public-preview :is(.oxy-team-hero-header, .oxy-advisory-hero) {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(24px, 4vw, 65px);
+  border-radius: 24px;
+  margin: 0 auto clamp(24px, 3vw, 44px);
+}
+.oxy-public-preview :is(.oxy-team-hero-header, .oxy-advisory-hero) > :is(h1, p) { width: min(66%, 800px); margin-inline: 0; }
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero) h1 {
+  margin: 8px 0 16px;
+  font: 520 clamp(38px, 4.6vw, 78px)/1.055 var(--public-display);
+  letter-spacing: -.055em;
+  color: #fffdf4;
+  text-align: left;
+  text-shadow: none;
+  text-wrap: balance;
+}
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero) h1 span {
+  color: #d6ff9e;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+.oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero) p {
+  color: #e0ebe1;
+  text-align: left;
+  max-width: 65ch;
+  margin-inline: 0;
+  line-height: 1.6;
+}
+.oxy-public-preview :is([class$="-badge-top"], [class$="-hero-badge"], .oxy-hero-pill-badge) {
+  background: #ffffff09;
+  border-color: #c1e3ad68;
+  color: #d5f7ad;
+  box-shadow: none;
+}
+.oxy-public-preview :is([class$="-badge-top"], [class$="-hero-badge"]) svg { color: #ccf59a; }
+.oxy-public-preview :is([class$="-hero-actions"], [class$="-hero-highlights"], .oxy-blog-hero-stats) { justify-content: flex-start; }
+.oxy-public-preview :is(.btn-hero-lender, .btn-hero-primary, .btn-lender-primary) {
+  color: #133722; background: var(--public-lime); border-color: var(--public-lime); border-radius: 26px; text-shadow: none;
+}
+.oxy-public-preview :is(.btn-hero-borrower, .btn-hero-secondary, .btn-lender-secondary) {
+  color: #fffdf4; background: #ffffff0d; border: 1px solid #d9f0cd80; border-radius: 26px;
+}
+.oxy-public-preview .oxy-faq-hero-v2 :is(.faq-hero-decor, .hero-motion-backdrop) { display: none; }
+.oxy-public-preview .oxy-faq-search-wrapper { margin-inline: 0; max-width: 100%; }
+.oxy-public-preview .oxy-faq-search-wrapper input { font-size: 16px; }
+.oxy-public-preview :is(.oxy-title-divider-wrap, .oxy-advisory-divider, .oxy-team-divider) img { opacity: .7; filter: hue-rotate(278deg) saturate(.67); }
+
+.oxy-public-preview :is(.oxy-fees-main, .oxy-tax-main, .oxy-earnings-main, .oxy-loan-perf-main) {
+  padding-top: clamp(16px, 2vw, 32px);
+}
+
+/* Short reference pages put their own title directly above the table or document. */
+.oxy-public-preview :is(.oxy-fees-title, .oxy-tax-title, .oxy-earnings-title, .oxy-loan-perf-title) {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(112px, 10vw, 154px);
+  padding: 24px 28% 24px clamp(20px, 4vw, 58px);
+  border-radius: 20px;
+  text-align: left;
+  background: var(--public-art) right 5% center / auto 85% no-repeat,
+    radial-gradient(ellipse at 85% 65%,#24583b,transparent 50%), linear-gradient(115deg,#03251c,#0b422f);
+  color: #fffdf4;
+  font: 530 clamp(30px, 3.7vw, 62px)/1.1 var(--public-display);
+  letter-spacing: -.045em;
+  text-shadow: none;
+}
+.oxy-public-preview .oxy-public-terms { background: #fffdf8; }
+.oxy-public-preview .oxy-public-terms > div {
+  max-width: none !important;
+  padding: 0 0 clamp(32px, 5vw, 75px) !important;
+  font-family: var(--public-sans) !important;
+}
+.oxy-public-preview .oxy-public-terms > div > :not(.oxy-terms-hero) {
+  width: min(48rem, calc(100% - 2 * var(--public-gutter)));
+  margin-inline: auto;
+}
+.oxy-public-preview[data-view="terms"] .oxy-terms-hero {
+  min-height: 0;
+  margin: 0 0 clamp(24px, 3vw, 40px);
+  padding: clamp(32px, 4.5vw, 68px) max(var(--public-gutter), calc((100% - 48rem) / 2));
+  background: linear-gradient(110deg, #062b21, #124a35);
+}
+.oxy-public-preview[data-view="terms"] .oxy-terms-hero::before,
+.oxy-public-preview[data-view="terms"] .oxy-terms-hero::after { content: none; }
+.oxy-public-preview .oxy-terms-hero h1 {
+  color: #fffdf4 !important;
+  font-size: clamp(36px, 4.6vw, 66px) !important;
+  margin: 0 0 14px !important;
+}
+.oxy-public-preview .oxy-terms-hero p {
+  color: #dfecdf !important; margin: 0 !important;
+  padding-left: 12px; border-left: 2px solid #b8f45a;
+}
+.oxy-public-preview .oxy-terms-hero > .oxy-silk { height: 25%; opacity: .22; }
+.oxy-public-preview .oxy-public-terms h2 { font-family: var(--public-display); color: var(--public-ink) !important; }
+.oxy-public-preview .oxy-public-terms a { color: #225d3e !important; }
+
+.oxy-public-preview :is(.oxy-loan-perf-main, .oxy-fees-main, .oxy-tax-main, .oxy-earnings-main,
+  .oxy-advisory-main, .oxy-team-main, .oxy-blog-content-section, .oxy-faq-body-wrap, .oxy-emi-workspace-wrap,
+  .borrower-video-wrap, .why-borrow-wrap, .trusted-partners-wrap, .eligible-borrower-wrap,
+  .loan-experts-wrap, .amortization-section, .calculator-faq-section, [class$="-calc-section"]) {
+  background-color: var(--public-paper);
+}
+.oxy-public-preview :is(.oxy-fees-center-card, .oxy-tax-center-card, .oxy-earnings-center-card, .oxy-loan-perf-card,
+  .oxy-emi-card, .faq-card, .purpose-card, .oxy-blog-card, .oxy-leader-card, .oxy-advisor-card,
+  .faq-side-card, .contact-form-card, .quick-dock-card, .disclosure-card-box, .bm-card,
+  .video-player-card, .personal-calc-card, .sme-calc-card, .motor-calc-card, .travel-calc-card) {
+  background-color: #fffef9;
+  border: 1px solid var(--public-line);
+  border-radius: 19px;
+  box-shadow: 0 12px 30px -23px #173d2e58;
+}
+.oxy-public-preview :is(.calc-card-title, .side-card-title, .oxy-blog-card-title, .purpose-card-title,
+  .leader-name, .advisor-name, .section-title, .oxy-section-title, [class$="-section-title"]) {
+  font-family: var(--public-display);
+  letter-spacing: -.03em;
+}
+.oxy-public-preview :is(.btn-read-full-post, .btn-contact-submit, .oxy-form-submit-btn, .oxy-perf-csv-btn,
+  .btn-side-contact, .btn-side-get-started, .btn-results-cta, .earnings-start-btn, .oxy-recalc-btn) {
+  background: var(--public-forest); border-color: var(--public-forest); color: #fffdf4; border-radius: 26px;
+}
+.oxy-public-preview :is(input, select, textarea) { accent-color: #367951; }
+.oxy-public-preview :is(.oxy-lender-sub-badge, .oxy-borrower-sub-badge, .modal-quick-badge,
+  .method-info-box, .purpose-rate-pill, .cat-count-badge) { color: #23593d; background: #eaf4e4; border-color: #bdd5bf; }
+.oxy-public-preview :is(.borrower-list li, .oxy-lender-divider .dot, .oxy-borrower-divider .dot) { border-color: #88aa84; }
+.oxy-public-preview :is(.btn-personal-apply, .btn-sme-apply, .btn-motor-apply, .btn-travel-apply,
+  .btn-quick-view, .btn-table-expand, .btn-action-pill, .btn-cta-primary, .btn-cta-lender,
+  .faq-pill-btn.active, .method-btn.active, .unit-btn.active, .view-toggle-btn.active,
+  .category-pill-btn.active, .pagination-num-btn.active, .pag-btn.active) {
+  background: #16513a; border-color: #16513a; color: #fffff5; box-shadow: none;
+}
+.oxy-public-preview :is(.side-cat-btn.active, .cat-list-btn.active, .modal-tab-btn.active) {
+  color: #1c5134; background: #e5f1df; border-color: #95b88a;
+}
+.oxy-public-preview :is(.btn-quick-calc, .btn-expand-collapse, .btn-print, .side-cat-btn.active .cat-icon) { color: #296347; }
+.oxy-public-preview :is(.oxy-range-slider, .calc-range-slider)::-webkit-slider-thumb {
+  background: #30794c; border-color: #f7fff2; box-shadow: 0 0 0 2px #88af79;
+}
+.oxy-public-preview :is(.oxy-range-slider, .calc-range-slider)::-moz-range-thumb { background: #30794c; border-color: #e0efdc; }
+.oxy-public-preview :is(.emi-highlight-box, .result-main-card) {
+  background: radial-gradient(ellipse at 100% 0%,#276042,transparent 65%), #0a3427;
+  color: #f2f7e7; border-color: #528562;
+}
+.oxy-public-preview .emi-highlight-box :is(.emi-box-amount, strong) { color: #d0f6a6; }
+.oxy-public-preview .calc-summary-panel { background: #f0f4e9; border-color: var(--public-line); }
+.oxy-public-preview .calc-metric-box.highlight { background: #e3efda; border-color: #bbd3b5; }
+.oxy-public-preview .calc-metric-box :is(.metric-amount, .metric-label) { color: #1e553a; }
+.oxy-public-preview .calc-metric-box .metric-sub { color: #476548; }
+.oxy-public-preview .donut-svg circle:nth-of-type(2) { stroke: #24815a; }
+.oxy-public-preview .donut-svg circle:nth-of-type(3) { stroke: #8272bd; }
+.oxy-public-preview .legend-dot.principal { background: #24815a; }
+.oxy-public-preview .legend-dot.interest { background: #8272bd; }
+.oxy-public-preview .purpose-modal-header { background: #0a3d2c; color: #fffdf4; }
+.oxy-public-preview :is(.purpose-modal-content, .oxy-blog-modal-card) { border-radius: 20px; background: #fffdf8; }
+.oxy-public-preview :is(.oxy-fees-spec-table, .oxy-perf-table, .oxy-amortization-table, .rbi-activities-table) th {
+  background: #174936; color: #fffdf4; border-color: #ffffff26;
+}
+.oxy-public-preview .oxy-landing-footer {
+  background: radial-gradient(ellipse at 10% 0%, #174737, transparent 55%), #06271f;
+  color: #e4efe3;
+  border-top: 1px solid var(--public-line);
+}
+.oxy-public-preview .oxy-landing-footer-links-title { color: #d5f7a8; }
+.oxy-public-preview .oxy-landing-disclaimer-box {
+  background: #ffffff09; border-color: #b1d3b53f; color: #dce8df;
+}
+.oxy-public-preview.oxy-public-missing { padding: 16vh var(--public-gutter); }
+.oxy-public-preview.oxy-public-missing a { color: var(--public-forest); text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero)::after {
+    animation: oxyPublicArtworkEnter .75s ease-out both, oxyPublicArtworkFloat 7s 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes oxyPublicArtworkEnter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes oxyPublicArtworkFloat { to { transform: translateY(-5px) rotate(1deg); } }
+@media (max-width: 680px) {
+  .oxy-public-preview { --public-gutter: 18px; }
+  .oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero) {
+    min-height: 0; padding: 38px var(--public-gutter) 22px;
+  }
+  .oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero)::after {
+    position: relative; display: block; inset: auto; width: 128px; height: 86px; margin: 6px 0 0 auto;
+  }
+  .oxy-public-preview :is([class$="-hero-inner"], .oxy-emi-hero-container, .oxy-faq-hero-center),
+  .oxy-public-preview :is(.oxy-team-hero-header, .oxy-advisory-hero) > :is(h1, p) { width: 100%; }
+  .oxy-public-preview :is(.oxy-fees-title, .oxy-tax-title, .oxy-earnings-title, .oxy-loan-perf-title) {
+    font-size: clamp(24px, 6.7vw, 34px); min-height: 120px; padding-left: 16px; padding-right: 34%; background-size: 30% auto, auto, auto;
+  }
+  .oxy-public-preview .oxy-perf-pagination-bar {
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px;
+  }
+  .oxy-public-preview .oxy-perf-page-controls { max-width: 100%; flex-wrap: wrap; }
+  .oxy-public-preview .oxy-perf-entries-info { max-width: 100%; margin: 0; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxy-public-preview *, .oxy-public-preview *::before, .oxy-public-preview *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+  }
+}
+@media print {
+  .oxy-public-preview { background: white; color: black; }
+  .oxy-public-preview .oxy-header-wrapper { display: none; }
+  .oxy-public-preview :is(section.oxy-public-wave-host, .oxy-faq-hero-v2, .oxy-team-hero-header, .oxy-advisory-hero)::after { content: none; }
+}
+
+.oxy-public-preview .oxy-public-wave-host { isolation: isolate; }
+.oxy-public-preview .oxy-public-wave-host > .oxy-silk { z-index: -1; opacity: .5; }
+.oxy-public-preview .oxy-public-wave-host:not([data-wave-visible]) :is(.oxy-silk-band, .oxy-silk g),
+.oxy-public-preview .oxy-public-wave-host:not([data-wave-visible])::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .oxy-public-preview .oxy-silk-band, .oxy-public-preview .oxy-silk g { animation: none; }
+}
+
+/* These reference titles share a narrower parent with their page content. */
+.oxy-public-preview :is(.oxy-team-hero-header, .oxy-advisory-hero, .oxy-fees-title,
+  .oxy-tax-title, .oxy-earnings-title, .oxy-loan-perf-title).oxy-public-wave-host {
+  box-sizing: border-box;
+  width: var(--public-page-width, 100%);
+  max-width: none;
+  margin-inline: calc((100% - var(--public-page-width, 100%)) / 2);
+  border-radius: 0;
+  padding-inline-start: var(--public-gutter);
+}
+.oxy-public-preview :is(.oxy-team-main, .oxy-advisory-main, .oxy-fees-main,
+  .oxy-tax-main, .oxy-earnings-main, .oxy-loan-perf-main) { padding-top: 0; }
+/* Reference documents keep a quiet masthead while interactive products retain the orbital artwork. */
+.oxy-public-preview:is([data-view="terms"],[data-view="privacy-policy"],[data-view="rbi-directions"],
+  [data-view="transparency"],[data-view="grievance-redressal-mechanism"],[data-view="latest-egm-notice"],
+  [data-view="know-your-tax"],[data-view="know-your-fees"]) {
+  --public-art: none;
+}
+.oxy-public-preview:is([data-view="terms"],[data-view="privacy-policy"],[data-view="rbi-directions"],
+  [data-view="transparency"],[data-view="grievance-redressal-mechanism"],[data-view="latest-egm-notice"],
+  [data-view="know-your-tax"],[data-view="know-your-fees"]) .oxy-public-wave-host :is(.oxy-silk-band,g) {
+  animation: none;
+}
+.oxy-public-preview:is([data-view="team-management"],[data-view="advisory-team"],[data-view="blogs"],
+  [data-view="contact-us"],[data-view="faqs"],[data-view="how-it-works"]) .oxy-public-wave-host::after,
+.oxy-public-preview:is([data-view="privacy-policy"],[data-view="rbi-directions"],[data-view="transparency"],
+  [data-view="grievance-redressal-mechanism"],[data-view="latest-egm-notice"]) .oxy-public-wave-host::after {
+  content: none;
+}
+.oxy-public-preview:is([data-view="personal-loans"],[data-view="motor-loans"],[data-view="travel-loans"],
+  [data-view="sme-loans"],[data-view="business-loans"],[data-view="international-business-expansion-loans"]) .oxy-public-wave-host::after {
+  background: repeating-radial-gradient(ellipse at bottom right, transparent 0 10%, #98cc9a3d 10.2%, transparent 10.8% 16%);
+  filter: none; border-radius: 50%; opacity: .65;
+}
+.oxy-public-preview .oxy-audience-hero.oxy-public-wave-host::after { content: none; }
+@media (min-width: 721px) {
+  .oxy-public-preview:is([data-view="contact-us"],[data-view="how-it-works"],[data-view="blogs"],[data-view="faqs"])
+    .oxy-public-wave-host :is([class$="-hero-inner"],.oxy-faq-hero-center) { width: min(85%, 840px); }
+}
+/* Readable by default, including browsers without scroll-driven animations. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+    .oxy-public-preview :is(.oxy-leader-card, .oxy-advisor-card, .oxy-blog-card,
+      .purpose-card, .oxy-guide-resources > div > a) {
+      animation: oxyPublicCardReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes oxyPublicCardReveal {
+  from { opacity: .84; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.oxy-public-preview[data-view="contact-us"] :is(.contact-form-card, .quick-dock-card) {
+  border-top: 3px solid #668b6b;
+}
+.oxy-public-preview[data-view="faqs"] .faq-pill-btn { transition: color .2s, background-color .2s; }
+.oxy-preview-root .oxy-testimonials-section blockquote { text-wrap: pretty; }
+/* Loan Performance has a full-width title above a separate records panel. */
+.oxy-public-preview[data-view="loan-performance"] .oxy-loan-perf-card {
+  --record-pad: clamp(14px, 2.4vw, 32px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-loan-perf-title {
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-title-divider-wrap { display: none; }
+.oxy-public-preview[data-view="loan-performance"] :is(.oxy-loan-perf-subtitle, .oxy-perf-controls-bar, .oxy-perf-table-wrap, .oxy-perf-pagination-bar) {
+  box-sizing: border-box;
+  margin: 0;
+  background: #fffef9;
+  border-inline: 1px solid #ccd9ce;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-loan-perf-subtitle {
+  padding: var(--record-pad) var(--record-pad) 12px;
+  border-top: 1px solid #ccd9ce;
+  border-radius: 18px 18px 0 0;
+  color: #365748;
+  text-align: left;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-controls-bar {
+  padding: 4px var(--record-pad) 20px;
+}
+.oxy-public-preview[data-view="loan-performance"] :is(.oxy-perf-search-box input, .oxy-perf-sort-select, .oxy-perf-csv-btn) {
+  height: 42px;
+  border-radius: 9px;
+}
+.oxy-public-preview[data-view="loan-performance"] :is(.oxy-perf-search-box input, .oxy-perf-sort-select) {
+  border: 1px solid #b6cbbb;
+  color: #193e2c;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table {
+  min-width: 725px;
+  font-variant-numeric: tabular-nums;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table :is(th, td) {
+  padding: 13px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table th {
+  background: #e3ede4;
+  border-bottom: 1px solid #c5d4ca;
+  color: #254c39;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table th span { display: inline; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table .th-sub { margin-left: .25em; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table :is(td, th):first-child { padding-left: var(--record-pad); }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table :is(.col-amount,.cell-amount,.col-roi,.cell-roi,.col-duration,.cell-duration) { text-align: right; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table :is(td, th):last-child { padding-left: var(--record-pad); }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table tbody tr { background: #fffef9; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table tbody tr:nth-child(even) { background: #f5f8f2; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table tbody tr:hover { background: #eaf3e7; filter: none; }
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-table td { border-bottom: 1px solid #e4eae1; font-size: 14px; }
+.oxy-public-preview[data-view="loan-performance"] .cell-amount { font-weight: 650; }
+.oxy-public-preview[data-view="loan-performance"] .cell-status::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px;
+  border-radius: 50%; background: currentColor; vertical-align: .08em;
+}
+.oxy-public-preview[data-view="loan-performance"] .oxy-perf-pagination-bar {
+  padding: 18px var(--record-pad); border-top: 0; border-bottom: 1px solid #ccd9ce;
+  border-radius: 0 0 18px 18px; box-shadow: 0 12px 20px -18px #294d35;
+}
+@media (max-width: 768px) {
+  .oxy-public-preview[data-view="loan-performance"] .oxy-loan-perf-main { padding-inline: 12px; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-loan-perf-main > .container { width: 100%; max-width: none; padding-inline: 0; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-controls-bar { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-left-controls { display: contents; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-search-box { grid-column: 1 / -1; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-search-box input { min-width: 0; width: 100%; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-sort-box { grid-row: 2; grid-column: 1; }
+  .oxy-public-preview[data-view="loan-performance"] .oxy-perf-sort-select { width: 100%; min-width: 0; }
+}
+/* Shareholder notice: editorial introduction and a separate corporate record. */
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero {
+  min-height: 0;
+  padding-block: clamp(32px, 4.5vw, 68px);
+  background: linear-gradient(110deg, #062b21, #104534);
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero::before { content: none; }
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero > .oxy-silk { height: 24%; opacity: .23; }
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero-inner {
+  width: 100%; display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(235px, .8fr);
+  column-gap: clamp(28px, 6vw, 100px); align-items: start;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-badge-top {
+  grid-column: 1; justify-self: start;
+  margin: 0; padding: 0 0 0 12px; border: 0; border-left: 2px solid #b8f45a;
+  border-radius: 0; background: transparent; color: #d1e8ad;
+  font-size: 11px; line-height: 1.5; letter-spacing: .09em; text-align: left;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero h1 {
+  grid-column: 1; margin: 18px 0 14px; max-width: 24ch;
+  font-size: clamp(33px, 3.8vw, 60px); line-height: 1.08; letter-spacing: -.035em;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero-subhead {
+  grid-column: 1; margin: 0; font-size: clamp(14px, 1.1vw, 17px);
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero-subhead code {
+  background: transparent; color: inherit; padding: 0; overflow-wrap: anywhere;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-meta-bar {
+  grid-column: 2; grid-row: 1 / 4; align-self: center;
+  display: grid; gap: 0; padding: 4px clamp(16px, 2vw, 28px);
+  background: #f7f7eb; border: 0; border-radius: 12px;
+  box-shadow: 0 12px 36px #021c1529;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-meta-bar .meta-item {
+  display: grid; grid-template-columns: 18px 1fr; align-items: start;
+  padding: 13px 0; gap: 12px; text-align: left; color: #496453; font-size: 12px;
+}
+.oxy-public-preview[data-view="latest-egm-notice"] .meta-item + .meta-item { border-top: 1px solid #d7dfd1; }
+.oxy-public-preview[data-view="latest-egm-notice"] .meta-item .meta-icon { margin-top: 2px; color: #32654a; }
+.oxy-public-preview[data-view="latest-egm-notice"] .meta-item strong {
+  display: block; margin-top: 2px; font-size: 14px; color: #163d2c; overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-hero-inner { grid-template-columns: minmax(0,1fr); }
+  .oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-meta-bar { grid-column: 1; grid-row: auto; margin-top: 22px; }
+  .oxy-public-preview[data-view="latest-egm-notice"] .oxy-egm-meta-bar .meta-item { padding-block: 10px; }
+}
+/* Contact channels share a light surface across pointer and keyboard states. */
+.oxy-public-preview[data-view="contact-us"] .oxy-contact-hero {
+  min-height: 0;
+  padding-block: clamp(32px, 4vw, 60px);
+  background: linear-gradient(112deg, #052a21, #124735);
+}
+.oxy-public-preview[data-view="contact-us"] .oxy-contact-hero::before { content: none; }
+.oxy-public-preview[data-view="contact-us"] .oxy-contact-hero > .oxy-silk { height: 28%; opacity: .23; }
+.oxy-public-preview[data-view="contact-us"] .oxy-contact-hero .oxy-contact-hero-inner { width: 100%; }
+.oxy-public-preview[data-view="contact-us"] .oxy-contact-hero h1 {
+  font-size: clamp(38px, 4.4vw, 66px); margin-block: 12px;
+}
+.oxy-public-preview[data-view="contact-us"] .contact-quick-dock {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px; margin-top: clamp(20px, 2.5vw, 34px);
+}
+.oxy-public-preview[data-view="contact-us"] .quick-dock-card {
+  min-width: 0; padding: 16px 18px;
+  border: 1px solid #d7e4d9; border-radius: 12px;
+  background: #fffef7; backdrop-filter: none;
+}
+.oxy-public-preview[data-view="contact-us"] .quick-dock-card:is(:hover, :focus-visible) {
+  background: #edf5e8; border-color: #a9ce9e;
+}
+.oxy-public-preview[data-view="contact-us"] .dock-icon {
+  box-sizing: content-box; width: 19px; height: 19px; padding: 10px;
+  border-radius: 50%; color: #245940; background: #e3eee1;
+}
+.oxy-public-preview[data-view="contact-us"] .dock-label {
+  color: #4b6355; font-size: 11px; letter-spacing: .07em;
+}
+.oxy-public-preview[data-view="contact-us"] .dock-val {
+  color: #123b2b; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere;
+}
+/* Fees disclosure: separate the full-width page title from the reading panel. */
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-center-card {
+  border: 0; background: transparent; box-shadow: none;
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-title {
+  padding-inline-start: max(var(--public-gutter), calc((100% - 52rem) / 2));
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-title-divider-wrap { display: none; }
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-table-container {
+  max-width: 52rem; overflow: hidden; border: 1px solid #cbd9ce;
+  border-radius: 16px; background: #fffef9; box-shadow: 0 10px 32px -24px #193e29;
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table {
+  margin: 0; border: 0; table-layout: fixed; font-variant-numeric: tabular-nums;
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table th {
+  background: #e3ede4; color: #284c38; font-size: 14px; line-height: 1.45;
+  padding: 14px clamp(12px, 2.4vw, 32px); border-bottom: 1px solid #cbd9ce;
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table td {
+  color: #244336; line-height: 1.55; padding: clamp(16px, 2vw, 26px) clamp(12px, 2.4vw, 32px);
+}
+.oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table tbody tr + tr td { border-top: 1px solid #dde6dc; }
+.oxy-public-preview[data-view="know-your-fees"] td.user-cell { font-weight: 700; }
+@media (max-width: 680px) {
+  .oxy-public-preview[data-view="know-your-fees"] .oxy-fees-main { padding-inline: 16px; padding-bottom: 40px; }
+  .oxy-public-preview[data-view="know-your-fees"] .oxy-fees-main > .container { width: 100%; padding-inline: 0; }
+  .oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table th.col-user { width: 32%; }
+  .oxy-public-preview[data-view="know-your-fees"] .oxy-fees-spec-table th.col-charges { width: 68%; }
+}
+
+.oxy-public-preview .oxy-calculator-note {
+  grid-column: 1 / -1; flex-basis: 100%; margin: .75rem 0; padding: .85rem 1rem;
+  background: #edf4e9; color: #163c2e; border-left: 3px solid #548753;
+  font-size: .95rem; line-height: 1.5; text-align: left;
+}
+.oxy-public-preview .oxy-earnings-form:has(.oxy-calculator-note) { flex-wrap: wrap; }
+.oxy-public-preview .oxy-emi-hero .oxy-calculator-note {
+  background: #113c30;
+  color: #ecf6ee;
+  border-left-color: #a9df78;
+}

@@ -494,16 +494,6 @@ const BorrowerSidebar = (props) => {
                         </Link>
                       </li>
                       <li>
-                        <Link
-                          to="/borroweremicalculator"
-                          className={`${
-                            "/borroweremicalculator" === pathName
-                              ? "active"
-                              : ""
-                          }`}
-                        >
-                          EMI Calculator
-                        </Link>
                       </li>
                     </ul>
                   ) : (

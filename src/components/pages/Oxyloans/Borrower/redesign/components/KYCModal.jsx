@@ -294,12 +294,12 @@ const KYCModal = ({
     setLiveCompanyCheck(null);
     if (!file) return;
 
-    // Validate size (max 10MB)
-    const maxSize = 10 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setUploadError("File size exceeds 10MB limit. Please upload a smaller file.");
-      return;
-    }
+    // // Validate size (max 10MB)
+    // const maxSize = 10 * 1024 * 1024;
+    // if (file.size > maxSize) {
+    //   setUploadError("File size exceeds 10MB limit. Please upload a smaller file.");
+    //   return;
+    // }
 
     // Validate type
     const validExtensions = ["pdf", "jpg", "jpeg", "png"];
@@ -700,7 +700,7 @@ const KYCModal = ({
                   <span className="kyc-format-tag">PDF</span>
                   <span className="kyc-format-tag">PNG</span>
                   <span className="kyc-format-tag">JPG / JPEG</span>
-                  <span className="kyc-format-tag">Max: 10MB</span>
+                  {/* <span className="kyc-format-tag">Max: 10MB</span> */}
                 </div>
               </div>
 

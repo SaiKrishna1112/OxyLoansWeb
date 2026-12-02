@@ -43,7 +43,7 @@ import testMurali from "../../../assets/img/borrower/test_murali.jpg";
 
 import "./BorrowerPage.css";
 
-const BorrowerPage = () => {
+const BorrowerPage = ({ introduction }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -209,7 +209,7 @@ const BorrowerPage = () => {
       />
 
       {/* 2. Top Hero Banner */}
-      <section className="oxy-borrower-hero">
+      {introduction || <section className="oxy-borrower-hero">
         <div className="oxy-borrower-hero-inner">
           <div className="oxy-borrower-badge-top">
             <FaBolt className="badge-icon" />
@@ -232,7 +232,7 @@ const BorrowerPage = () => {
             </Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* 3. Main Overview & Video Section (borrower-video-wrap) */}
       <section className="borrower-video-wrap oxy-borrower-overview-section">

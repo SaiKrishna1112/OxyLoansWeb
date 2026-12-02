@@ -18,7 +18,7 @@ import formBg from "../../../assets/img/landing/contact/form_bg.jpg";
 import mapBg from "../../../assets/img/landing/contact/map_bg.jpg";
 import "./ContactUs.css";
 
-const ContactUs = () => {
+const ContactUs = ({ showTollFree = false }) => {
   const [formData, setFormData] = useState({
     "your-name": "",
     "your-email": "",
@@ -98,18 +98,28 @@ const ContactUs = () => {
               </div>
             </a>
 
-            <a
-              href="https://api.whatsapp.com/send?phone=919966888825"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="quick-dock-card"
-            >
-              <FaWhatsapp className="dock-icon wa-icon" />
-              <div>
-                <span className="dock-label">WhatsApp Chat</span>
-                <span className="dock-val">Chat with Specialist</span>
-              </div>
-            </a>
+            {showTollFree ? (
+              <a href="tel:+914041897778" className="quick-dock-card">
+                <FaPhoneAlt className="dock-icon phone-icon" aria-hidden="true" />
+                <div>
+                  <span className="dock-label">Toll Free Number</span>
+                  <span className="dock-val">040 4189 7778</span>
+                </div>
+              </a>
+            ) : (
+              <a
+                href="https://api.whatsapp.com/send?phone=919966888825"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="quick-dock-card"
+              >
+                <FaWhatsapp className="dock-icon wa-icon" />
+                <div>
+                  <span className="dock-label">WhatsApp Chat</span>
+                  <span className="dock-val">Chat with Specialist</span>
+                </div>
+              </a>
+            )}
           </div>
         </div>
       </section>

@@ -26,7 +26,15 @@ import BlogPage from "./components/pages/Static/BlogPage";
 import LenderPage from "./components/pages/Static/LenderPage";
 import BorrowerPage from "./components/pages/Static/BorrowerPage";
 import Landing from "./components/pages/Landing/Landing";
+import LandingPreview from "./components/pages/LandingPreview/LandingPreview";
 import BabuzLanding from "./components/pages/BabuzLanding/BabuzLanding";
+
+const LandingPreviewV2 = React.lazy(() =>
+  import("./components/pages/LandingPreviewV2/LandingPreviewV2")
+);
+const LandingPreviewV3 = React.lazy(() =>
+  import("./components/pages/LandingPreviewV3/LandingPreviewV3")
+);
 import LoanEmiCalculator from "./components/pages/Static/LoanEmiCalculator";
 
 import EscrowDeals from "./components/pages/Oxyloans/Admin/Deals/EscrowDeals/EscrowDeals";
@@ -331,6 +339,23 @@ const AppRouter = () => {
         {/* ===== PUBLIC ROUTES ===== */}
         <Route path="/landing" element={<Landing />} />
         <Route path="/landing-old" element={<Landing />} />
+        <Route path="/landing-preview" element={<LandingPreview />} />
+        <Route
+          path="/landing-previewv2"
+          element={
+            <React.Suspense fallback={<p role="status">Loading preview…</p>}>
+              <LandingPreviewV2 />
+            </React.Suspense>
+          }
+        />
+        <Route
+          path="/landing-previewv3"
+          element={
+            <React.Suspense fallback={<p role="status">Loading cinema story…</p>}>
+              <LandingPreviewV3 />
+            </React.Suspense>
+          }
+        />
         <Route path="/landing-new" element={<BabuzLanding />} />
         <Route path="/home" element={<BabuzLanding />} />
         <Route path="/faqs" element={<FAQPage />} />

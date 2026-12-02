@@ -1,15 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const TermsOfService = () => {
-  return (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 24px", fontFamily: "Arial, sans-serif", color: "#222", lineHeight: 1.7 }}>
-      <div style={{ marginBottom: 24 }}>
-        <Link to="/" style={{ color: "#0066cc", textDecoration: "none", fontSize: 14 }}>← Back to OxyLoans</Link>
-      </div>
+import LandingHeader from "../../Header/LandingHeader";
 
+const TermsOfService = ({ showHeader = true, embedded = false }) => {
+  const TitleBlock = embedded ? "section" : React.Fragment;
+  return (
+    <>
+      {showHeader && <LandingHeader showProgressBar={false} showSocialDock={false} />}
+    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 24px", fontFamily: "Arial, sans-serif", color: "#222", lineHeight: 1.7 }}>
+      {!embedded && <div style={{ marginBottom: 24 }}>
+        <Link to="/" style={{ color: "#0066cc", textDecoration: "none", fontSize: 14 }}>← Back to OxyLoans</Link>
+      </div>}
+
+      <TitleBlock {...(embedded ? { className: "oxy-terms-hero" } : {})}>
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4, color: "#1a1a2e" }}>Terms of Service</h1>
       <p style={{ color: "#666", fontSize: 14, marginBottom: 32 }}>Last updated: September 2026 &nbsp;|&nbsp; OxyLoans Marketplace Pvt. Ltd.</p>
+      </TitleBlock>
 
       <p>
         These Terms of Service ("Terms") govern your use of the OxyLoans platform operated by <strong>OxyLoans Marketplace Pvt. Ltd.</strong>, an RBI-registered NBFC-P2P company. By registering or using OxyLoans, you agree to these Terms. Please read them carefully.
@@ -125,6 +132,7 @@ const TermsOfService = () => {
         © 2026 OxyLoans Marketplace Pvt. Ltd. All rights reserved.
       </p>
     </div>
+    </>
   );
 };
 

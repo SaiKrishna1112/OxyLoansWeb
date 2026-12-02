@@ -919,7 +919,7 @@ export const regular_Api = async (dealType, urldealname, pageNo = 1) => {
       pageSize: 10,
       dealType: "CURRENT",
     };
-  } else if (urldealname == "testDeal" || "TestDeal") {
+  } else if (urldealname == "testDeal" || urldealname == "TestDeal/") {
     var url = "listOfDealsInformationForEquityDeals";
     var data = {
       dealName: "TEST",

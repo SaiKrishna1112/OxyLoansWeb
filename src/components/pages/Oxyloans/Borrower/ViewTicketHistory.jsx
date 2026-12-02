@@ -124,7 +124,7 @@ const TicketHistory = () => {
             </div>
             <div className="ticket-heading-actions">
               {/* <button className="ticket-btn ticket-btn-light" onClick={exportCsv} type="button"><i className="fa-solid fa-download" /> Export CSV</button> */}
-              <Link className="ticket-btn ticket-btn-primary" to="/writetous"><i className="fa-solid fa-plus" /> Create New Ticket</Link>
+              <Link className="ticket-btn ticket-btn-primary" to="/borrowerwriteTous"><i className="fa-solid fa-plus" /> Create New Ticket</Link>
             </div>
           </div>
 

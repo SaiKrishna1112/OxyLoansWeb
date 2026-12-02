@@ -17,129 +17,8 @@ import {
 } from "../../../HttpRequest/afterlogin";
 import "../Borrower/redesign/components/instantLoan/instantLoan.css";
 
-// Realistic fallback loan options showcasing various borrower profiles & credit tiers
-const SAMPLE_LOAN_OPTIONS = [
-  {
-    borrowerId: 41682,
-    loanRequestId: "LN-INST-9021",
-    borrowerName: "Dharmapuri Sai Krishna",
-    maskedName: "Dharmapuri S.",
-    city: "Hyderabad",
-    state: "Telangana",
-    distanceKm: 3.2,
-    loanAmount: 12000,
-    durationMonths: 3,
-    repaymentMethod: "EMI",
-    loanPurpose: "Emergency Medical & Pharmacy",
-    monthlySalary: 28000,
-    monthlySurplus: 11500,
-    existingEmi: 4200,
-    creditScore: 785,
-    riskGrade: "Grade A+",
-    employmentType: "SALARIED",
-    companyName: "SRS Fintech Labs",
-  },
-  {
-    borrowerId: 42109,
-    loanRequestId: "LN-INST-8842",
-    borrowerName: "Pooja Sharma",
-    maskedName: "Pooja S.",
-    city: "Bengaluru",
-    state: "Karnataka",
-    distanceKm: 8.5,
-    loanAmount: 18000,
-    durationMonths: 3,
-    repaymentMethod: "EMI",
-    loanPurpose: "Semester College Tuition",
-    monthlySalary: 34000,
-    monthlySurplus: 14200,
-    existingEmi: 3000,
-    creditScore: 742,
-    riskGrade: "Grade A",
-    employmentType: "SALARIED",
-    companyName: "Infosys Ltd",
-  },
-  {
-    borrowerId: 43501,
-    loanRequestId: "LN-INST-7619",
-    borrowerName: "Kiran Varma",
-    maskedName: "Kiran V.",
-    city: "Secunderabad",
-    state: "Telangana",
-    distanceKm: 4.8,
-    loanAmount: 8000,
-    durationMonths: 1,
-    repaymentMethod: "BULLET",
-    loanPurpose: "Two-Wheeler Engine Repair",
-    monthlySalary: 22000,
-    monthlySurplus: 8500,
-    existingEmi: 2100,
-    creditScore: 710,
-    riskGrade: "Grade B+",
-    employmentType: "SALARIED",
-    companyName: "TCS Ltd",
-  },
-  {
-    borrowerId: 44218,
-    loanRequestId: "LN-INST-9411",
-    borrowerName: "Rajesh Kumar",
-    maskedName: "Rajesh K.",
-    city: "Chennai",
-    state: "Tamil Nadu",
-    distanceKm: 12.0,
-    loanAmount: 22000,
-    durationMonths: 6,
-    repaymentMethod: "EMI",
-    loanPurpose: "Home Renovation & Paint",
-    monthlySalary: 45000,
-    monthlySurplus: 18500,
-    existingEmi: 6500,
-    creditScore: 812,
-    riskGrade: "Grade A+",
-    employmentType: "SALARIED",
-    companyName: "Cognizant Technology",
-  },
-  {
-    borrowerId: 45092,
-    loanRequestId: "LN-INST-6204",
-    borrowerName: "Sneha Reddy",
-    maskedName: "Sneha R.",
-    city: "Hyderabad",
-    state: "Telangana",
-    distanceKm: 5.1,
-    loanAmount: 10000,
-    durationMonths: 3,
-    repaymentMethod: "EMI",
-    loanPurpose: "Family Healthcare",
-    monthlySalary: 26000,
-    monthlySurplus: 9800,
-    existingEmi: 2500,
-    creditScore: 688,
-    riskGrade: "Grade B",
-    employmentType: "SALARIED",
-    companyName: "Wipro Technologies",
-  },
-  {
-    borrowerId: 46115,
-    loanRequestId: "LN-INST-5102",
-    borrowerName: "Venkatesh Rao",
-    maskedName: "Venkatesh R.",
-    city: "Vijayawada",
-    state: "Andhra Pradesh",
-    distanceKm: 16.4,
-    loanAmount: 15000,
-    durationMonths: 3,
-    repaymentMethod: "EMI",
-    loanPurpose: "Appliance Purchase",
-    monthlySalary: 31000,
-    monthlySurplus: 12000,
-    existingEmi: 4000,
-    creditScore: 728,
-    riskGrade: "Grade A",
-    employmentType: "SALARIED",
-    companyName: "HCL Technologies",
-  },
-];
+// Realistic fallback loan options removed - real marketplace data only
+const SAMPLE_LOAN_OPTIONS = [];
 
 export default function LenderRateConfirmationVariance() {
   const navigate = useNavigate();
@@ -153,7 +32,7 @@ export default function LenderRateConfirmationVariance() {
   const [sortBy, setSortBy] = useState("BEST_MATCH"); // "BEST_MATCH" | "AMOUNT_ASC" | "AMOUNT_DESC" | "SCORE_DESC" | "DISTANCE"
 
   // Raw loans list
-  const [loans, setLoans] = useState(SAMPLE_LOAN_OPTIONS);
+  const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // Active loan in offer modal
@@ -224,7 +103,7 @@ export default function LenderRateConfirmationVariance() {
           });
 
           // Merge without duplicate IDs
-          const combined = [...normalized, ...SAMPLE_LOAN_OPTIONS];
+          const combined = [...normalized];
           const unique = Array.from(new Map(combined.map((m) => [m.loanRequestId, m])).values());
           setLoans(unique);
         }

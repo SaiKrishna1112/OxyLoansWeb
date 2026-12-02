@@ -6,32 +6,7 @@ import SideBar from "../../../SideBar/SideBar";
 import { Table } from "antd";
 
 const AutoInvestHistory = () => {
-  const datasource = [
-    {
-      key: Math.random(),
-      SO: "1",
-      Createdon: "01-09-23",
-      DealType: "ESCROW",
-      status: "Enabled",
-      ViewReferee: (
-        <span className="badge badge-danger" type="button">
-          Enable Auto Invest
-        </span>
-      ),
-    },
-    {
-      key: Math.random(),
-      SO: "2",
-      Createdon: "02-09-23",
-      DealType: "PERSONAL",
-      status: "Disable",
-      ViewReferee: (
-        <span className="badge badge-success" type="button">
-          Disable Auto Invest
-        </span>
-      ),
-    },
-  ];
+  const datasource = [];
   const column = [
     {
       title: "SO",
