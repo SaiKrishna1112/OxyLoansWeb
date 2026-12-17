@@ -22,6 +22,7 @@ const SELF_LOADING = new Set([
   "membership-lookup",
   "shared-bank-accounts",
   "view-payments",
+  "secure-interest-payments",
 ]);
 
 const AdminAIFeaturePageInner = ({ feature }) => {

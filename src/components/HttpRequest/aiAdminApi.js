@@ -2036,6 +2036,78 @@ const fetchMonthPayments = async (headers, monthName, year, startDate, endDate) 
   return Array.isArray(res.data) ? res.data : [];
 };
 
+/** Secure interest list — frequency-aware, blocks double pay periods. */
+export const fetchSecureDealLevelInterestPaymentsInfo = async ({
+  monthName,
+  year,
+  status = "",
+  startDate = 0,
+  endDate = 0,
+  paymentType = "",
+} = {}) => {
+  const headers = requireAuth();
+  const q = new URLSearchParams();
+  if (status) q.set("status", status);
+  if (startDate) q.set("startDate", String(startDate));
+  if (endDate) q.set("endDate", String(endDate));
+  if (paymentType) q.set("paymentType", paymentType);
+  const qs = q.toString() ? `?${q.toString()}` : "";
+  const url = `${API_USER_URL}secureDealLevelInterestPaymentsInfo/${encodeURIComponent(monthName)}/${year}${qs}`;
+  const res = await axios.get(url, { headers, timeout: 180000 });
+  return Array.isArray(res.data) ? res.data : [];
+};
+
+/** Secure single-deal payment date update (blocks already-paid monthly/yearly periods). */
+export const secureUpdateInterestPaymentDate = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureUpdateInterestPaymentDate`, body, {
+    headers,
+    timeout: 60000,
+  });
+  return res.data;
+};
+
+/** Secure bulk payment date update for many deals. */
+export const secureUpdateInterestPaymentDatesBulk = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureUpdateInterestPaymentDatesBulk`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Secure lender interest preview for a deal (after payment date is set). */
+export const secureInterestDetailsForDeal = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureInterestDetailsForDeal`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Secure approve / generate interest excel (idempotent period guard). */
+export const secureInterestsApprovals = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureInterestsApprovals`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Load last paid principal/interest lenders for a deal (on-demand View). */
+export const fetchSecureDealLastPaidLenders = async (dealId, type = "PRINCIPAL") => {
+  const headers = requireAuth();
+  const q = new URLSearchParams({ type: String(type || "PRINCIPAL").toUpperCase() });
+  const res = await axios.get(
+    `${API_USER_URL}secureDealLastPaidLenders/${encodeURIComponent(dealId)}?${q.toString()}`,
+    { headers, timeout: 60000 }
+  );
+  return res.data;
+};
+
 const fetchLegacyUpcomingInterest = async (headers, daysAhead) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

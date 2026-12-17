@@ -20,6 +20,7 @@ import {
   SharedBankAccountsPanel,
   ViewPaymentsPanel,
 } from "./AdminFeaturePanels";
+import SecureInterestPaymentsPanel from "./SecureInterestPaymentsPanel";
 import AdminPrioritiesPanel from "./AdminPrioritiesPanel";
 import { AdminDealRoiTable } from "./AdminDealRoiTable";
 import { AdminFyEarnersPanel } from "./AdminFyEarnersPanel";
@@ -264,6 +265,7 @@ export const buildFeatureLoader = (feature, fy, cache = {}) => {
     case "deals-directory":
     case "lender-directory":
     case "view-payments":
+    case "secure-interest-payments":
     case "cms-payments":
     case "cms-lender-payouts":
     case "roi-based-deals":
@@ -379,6 +381,9 @@ export const FeatureContent = ({
 
     case "view-payments":
       return <ViewPaymentsPanel />;
+
+    case "secure-interest-payments":
+      return <SecureInterestPaymentsPanel />;
 
     case "operations-alerts":
       return <PriorityAlertsFullReport ctx={ctx} onOpenModule={onOpenModule} />;
@@ -623,6 +628,11 @@ export const getFeaturePreviewStats = (featureId, ctx, fy) => {
       return [
         { label: "Upcoming", value: "Interest" },
         { label: "Window", value: "3 days" },
+      ];
+    case "secure-interest-payments":
+      return [
+        { label: "Guard", value: "Frequency" },
+        { label: "Mode", value: "No double pay" },
       ];
     case "deal-intelligence":
       return [

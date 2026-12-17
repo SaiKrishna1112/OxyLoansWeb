@@ -13,6 +13,8 @@ import AdminAIDashboard from "./components/pages/Oxyloans/Admin/AdminAIDashboard
 import AdminAIReconciliationDashboard from "./components/pages/Oxyloans/Admin/AdminAIReconciliationDashboard";
 import AdminAIFeaturePage from "./components/pages/Oxyloans/Admin/AdminAIFeaturePage";
 import AdminCmsDealLendersPage from "./components/pages/Oxyloans/Admin/AdminCmsDealLendersPage";
+import SecureInterestPaymentsPage from "./components/pages/Oxyloans/Admin/SecureInterestPaymentsPage";
+import SecureInterestLendersPage from "./components/pages/Oxyloans/Admin/SecureInterestLendersPage";
 import AdminAIDealsDashboard from "./components/pages/Oxyloans/Admin/AdminAIDealsDashboard";
 import AdminAICreatedDealsPage from "./components/pages/Oxyloans/Admin/AdminAICreatedDealsPage";
 import AdminAIOXYInsightsPage from "./components/pages/Oxyloans/Admin/AdminAIOXYInsightsPage";
@@ -305,6 +307,8 @@ const AppRouter = () => {
         <Route path="/adminAIDashboard/cms-payments/lenders/:dealId" element={<AdminCmsDealLendersPage />} />
         <Route path="/adminAIDashboard/:featureId" element={<AdminAIFeaturePage />} />
         <Route path="/adminAIDashboard" element={<AdminAIDashboard />} />
+        <Route path="/adminSecureInterestPayments" element={<SecureInterestPaymentsPage />} />
+        <Route path="/adminSecureInterestLenders" element={<SecureInterestLendersPage />} />
         <Route path="/verifyAadhaarLocal" element={<VerifyAadhaarLocal />} />
         <Route path="/adminAIReconciliation" element={<AdminAIReconciliationDashboard />} />
         <Route path="/adminAIDeals" element={<AdminAIDealsDashboard />} />

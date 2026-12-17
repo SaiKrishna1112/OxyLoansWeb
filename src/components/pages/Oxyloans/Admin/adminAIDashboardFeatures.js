@@ -131,6 +131,16 @@ export const ADMIN_AI_FEATURES = [
     usesFy: false,
   },
   {
+    id: "secure-interest-payments",
+    title: "Deal Interest Payouts",
+    description: "Frequency-safe interest sheet flow — blocks double pay for yearly/quarterly deals",
+    icon: "fas fa-hand-holding-dollar",
+    color: "#059669",
+    variant: "emerald",
+    scope: "live",
+    usesFy: false,
+  },
+  {
     id: "deal-intelligence",
     title: "Deal Closure & AI Suggestions",
     description: "Closed deal counts, ROI-based close/relaunch recommendations, and launch size",

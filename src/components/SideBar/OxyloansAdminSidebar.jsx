@@ -99,6 +99,14 @@ const OxyloansAdminSidebar = () => {
       type: ["ADMIN", "HELPDESKADMIN"],
     },
     {
+      key: "adminSecureInterestPayments",
+      label: "Deal Interest Payouts",
+      link: "/adminSecureInterestPayments",
+      icon: "fa-solid fa-hand-holding-dollar",
+      type: ["ADMIN", "HELPDESKADMIN"],
+    },
+
+    {
       key: "adminAIReconciliation",
       label: "🤖 AI Reconciliation",
       link: "/adminAIReconciliation",
