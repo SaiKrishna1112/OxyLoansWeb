@@ -2543,8 +2543,8 @@ const LenderPortfolioDashboard = () => {
                                   ? `First payout in ${Math.ceil((new Date(deal.startDate) - new Date()) / 86400000)}d (${fmtDate(deal.startDate)})`
                                   : deal.daysTotal > 0
                                     ? `${deal.daysPassed || 0} / ${deal.daysTotal} days`
-                                    : (deal.startDate || deal.endDate)
-                                      ? `${fmtDate(deal.startDate)} – ${fmtDate(deal.endDate)}`
+                                    : deal.endDate
+                                      ? `Matures ${fmtDate(deal.endDate)}`
                                       : "Dates N/A"}
                               </span>
                             </div>
