@@ -1855,6 +1855,7 @@ const LenderPortfolioDashboard = () => {
   const [showWrapped, setShowWrapped] = useState(false);
   const [wrappedData, setWrappedData] = useState(null);
   const [wrappedLoading, setWrappedLoading] = useState(false);
+  const wrappedAutoFired = useRef(false);
   const [timelineFilter, setTimelineFilter] = useState("ALL"); // ALL | ACTIVE | CLOSED
 
   // Tier from backend — preview cannot exceed actual paid tier
@@ -1883,6 +1884,26 @@ const LenderPortfolioDashboard = () => {
       .catch((err) => setError(err?.response?.data?.error || err.message || "Failed to load portfolio"))
       .finally(() => setLoading(false));
   }, [resolvedLenderId]);
+
+  // Auto-play Wrapped 2026 once per session, until Dec 31 2026
+  useEffect(() => {
+    if (!data || !resolvedLenderId || wrappedAutoFired.current) return;
+    const today = new Date();
+    if (today > new Date(2026, 11, 31, 23, 59, 59)) return; // past Dec 31
+    const seenKey = `wrapped2026_${resolvedLenderId}`;
+    if (sessionStorage.getItem(seenKey)) return; // already seen this session
+    wrappedAutoFired.current = true;
+    sessionStorage.setItem(seenKey, '1');
+    // slight delay so dashboard renders first
+    const t = setTimeout(() => {
+      setWrappedLoading(true);
+      axios.get(`${MARKETPLACE_URL}/v1/ai/lender/${resolvedLenderId}/year-review/2026`, { headers: { accessToken: getToken() } })
+        .then(r => { setWrappedData(r.data); setShowWrapped(true); })
+        .catch(() => { setWrappedData(null); setShowWrapped(true); })
+        .finally(() => setWrappedLoading(false));
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [data]);
 
   // All lenders are PRO — no SMART-tier FY auto-set needed
 
