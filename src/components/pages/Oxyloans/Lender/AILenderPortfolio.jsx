@@ -1617,14 +1617,15 @@ const WrappedStory = ({ data, onClose }) => {
 
 // ── WRAPPED 2026 HTML BUILDER ───────────────────────────────────────────────
 function buildWrappedHtml(d) {
-  const invested  = d?.totalInvested  || 70205;
-  const earned    = d?.totalEarned    || 9600;
-  const smult     = d?.savingsMultiple || 2.4;
-  const deals     = d?.activeDealsInYear || 2;
-  const bestRoi   = d?.bestDealRoi    || 1.6;
-  const nextAmt   = d?.nextPayoutAmount || 0;
-  const nextDate  = d?.nextPayoutDate  || '';
-  const firstName = (d?.lenderName || 'Lender').split(' ')[0];
+  const invested        = d?.totalInvested      || 70205;
+  const earned          = d?.totalEarned        || 9600;
+  const smult           = d?.savingsMultiple    || 2.4;
+  const deals           = d?.activeDealsInYear  || 2;
+  const bestRoi         = d?.bestDealRoi        || 1.6;
+  const nextAmt         = d?.nextPayoutAmount   || 0;
+  const nextDate        = d?.nextPayoutDate     || '';
+  const principalRet    = d?.principalReturned  || 0;
+  const firstName       = (d?.lenderName || 'Lender').split(' ')[0];
 
   // compute days to next payout
   let nextDays = 0;
@@ -1748,11 +1749,20 @@ html,body{height:100%;background:#000}
       <div class="bignum" style="font-size:clamp(1.6rem,7vw,2.4rem)">₹${typicalAmt.toLocaleString('en-IN')}<br><span style="color:var(--muted);font-size:.6em;font-family:'Inter',sans-serif;font-weight:500">every month, like clockwork</span></div>
       <div class="mini-chart" id="miniChart"></div>
     </div>
+    ${principalRet > 0 ? `
+    <div class="slide s_pr" data-dur="5500">
+      <div class="bg-word" style="bottom:60px;right:-20px;transform:rotate(5deg)">Returned</div>
+      <div class="eyebrow">Your capital came home</div>
+      <div class="bignum green">₹${Math.round(principalRet).toLocaleString('en-IN')}</div>
+      <div class="descriptor">Principal returned to you in 2026 — from completed &amp; redeemed deals.</div>
+      <div class="chip chip-green">↻ Ready to redeploy in 2027</div>
+    </div>` : ''}
     <div class="slide s5" data-dur="8000">
       <div class="bg-word" style="bottom:40px;left:50%;transform:translateX(-50%)">2027</div>
       <div class="eyebrow">What's coming next</div>
-      <div class="bignum amber" id="n-next">${nextDays} days</div>
-      <div class="descriptor">Until your next payout${nextAmt>0?' of ₹'+nextAmt.toLocaleString('en-IN'):''}.<br>2027 starts strong.</div>
+      <div class="bignum amber" id="n-next">${nextDays === 0 && nextAmt > 0 ? 'Today! 🎉' : nextDays + ' days'}</div>
+      <div class="descriptor">${nextDays === 0 && nextAmt > 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.' : 'Until your next payout'+(nextAmt>0?' of ₹'+nextAmt.toLocaleString('en-IN'):'')+'.'}
+<br>2027 starts strong.</div>
       ${nextAmt>0?`<div class="chip chip-white">₹${nextAmt.toLocaleString('en-IN')} due ${nextDate}</div>`:''}
       <button class="share-btn" onclick="shareRecap()">Share my 2026 Recap</button>
       <div class="replay-hint" onclick="startStory()">↺ Watch again</div>
