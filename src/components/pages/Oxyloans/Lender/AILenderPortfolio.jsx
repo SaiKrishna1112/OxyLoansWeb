@@ -1761,9 +1761,8 @@ html,body{height:100%;background:#000}
     <div class="slide s5" data-dur="8000">
       <div class="bg-word" style="bottom:40px;left:50%;transform:translateX(-50%)">2027</div>
       <div class="eyebrow">What's coming next</div>
-      <div class="bignum amber" id="n-next">${nextDays === null ? '—' : nextDays <= 0 ? (nextDays === 0 ? 'Today! 🎉' : 'Any day now') : nextDays + ' days'}</div>
-      <div class="descriptor">${nextDays === null ? '2027 starts strong.' : nextDays < 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' is on its way — arriving any day now.' : nextDays === 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.' : 'Your ₹'+nextAmt.toLocaleString('en-IN')+' payout is '+nextDays+' days away.'}
-<br>2027 starts strong.</div>
+      <div class="bignum amber" id="n-next">${nextDays === null ? 'Coming soon' : nextDays <= 0 ? (nextDays === 0 ? 'Today! 🎉' : 'Any day now') : nextDays + ' days'}</div>
+      <div class="descriptor">${nextDays === null ? 'Your next payout is on the way.<br>2027 starts strong.' : nextDays < 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' is arriving any day now.<br>2027 starts strong.' : nextDays === 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.<br>2027 starts strong.' : 'Your ₹'+nextAmt.toLocaleString('en-IN')+' payout is '+nextDays+' days away.<br>2027 starts strong.'}</div>
       ${nextAmt>0?`<div class="chip chip-white">₹${nextAmt.toLocaleString('en-IN')} due ${nextDate}</div>`:''}
       <button class="share-btn" onclick="shareRecap()">Share my 2026 Recap</button>
       <div class="replay-hint" onclick="startStory()">↺ Watch again</div>
