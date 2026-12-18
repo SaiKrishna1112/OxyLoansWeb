@@ -38,6 +38,7 @@ const PartnerRegister = () => {
   });
 
   const [otpValue, setOtpValue] = useState("");
+  const [otpSession, setOtpSession] = useState("");
   const [otpError, setOtpError] = useState("");
   const [otpSending, setOtpSending] = useState(false);
   const [otpVerifying, setOtpVerifying] = useState(false);
@@ -80,9 +81,10 @@ const PartnerRegister = () => {
     setOtpSending(true);
     setSubmitError("");
     try {
-      await axios.post(`${MARKETPLACE_URL}/v1/user/sendOtp`, {
+      const res = await axios.post(`${MARKETPLACE_URL}/v1/user/sendMobileOtp`, {
         mobileNumber: data.phonenumber.trim(),
       });
+      setOtpSession(res.data?.mobileOtpSession || "");
       setStep(2);
       setResendCooldown(30);
     } catch (err) {
@@ -102,6 +104,7 @@ const PartnerRegister = () => {
       await axios.post(`${MARKETPLACE_URL}/v1/user/verifyMobileOtpValue`, {
         mobileNumber: data.phonenumber.trim(),
         mobileOtpValue: otpValue.trim(),
+        mobileOtpSession: otpSession,
       });
       setStep(3);
     } catch (err) {
@@ -117,9 +120,10 @@ const PartnerRegister = () => {
     setOtpSending(true);
     setOtpError("");
     try {
-      await axios.post(`${MARKETPLACE_URL}/v1/user/sendOtp`, {
+      const res = await axios.post(`${MARKETPLACE_URL}/v1/user/sendMobileOtp`, {
         mobileNumber: data.phonenumber.trim(),
       });
+      setOtpSession(res.data?.mobileOtpSession || "");
       setResendCooldown(30);
     } catch (err) {
       setOtpError("Failed to resend OTP. Please try again.");
