@@ -12,7 +12,7 @@ import { clearLastVisitedUrls } from "../../../utils/redirectUtils";
 
 // Replace with your real site key from https://www.google.com/recaptcha/admin
 // Use env var for prod (real key). Falls back to Google's test key (always passes, for dev/test servers).
-const RECAPTCHA_SITE_KEY = process.env.REACT_APP_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+const RECAPTCHA_SITE_KEY = process.env.REACT_APP_RECAPTCHA_SITE_KEY || "6LfZ1EAtAAAAAdfSBss4DgoNk87HJxPYcwOukkn";
 
 const PartnerRegister = () => {
   let inputRef = useRef();
