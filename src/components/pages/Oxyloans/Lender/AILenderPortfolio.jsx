@@ -1627,14 +1627,15 @@ function buildWrappedHtml(d) {
   const principalRet    = d?.principalReturned  || 0;
   const firstName       = (d?.lenderName || 'Lender').split(' ')[0];
 
-  // compute days to next payout
-  let nextDays = 0;
+  // compute days to next payout (compare date-only, no time component)
+  let nextDays = null; // null = no payout info
   if (nextDate) {
     try {
       const parts = nextDate.split(' ');
-      const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
-      const nd = new Date(parseInt(parts[2]), months[parts[1]], parseInt(parts[0]));
-      nextDays = Math.max(0, Math.round((nd - new Date()) / 86400000));
+      const mmap = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+      const nd = new Date(parseInt(parts[2]), mmap[parts[1]], parseInt(parts[0]));
+      const today = new Date(); today.setHours(0,0,0,0);
+      nextDays = Math.round((nd - today) / 86400000);
     } catch(e) {}
   }
 
@@ -1760,8 +1761,8 @@ html,body{height:100%;background:#000}
     <div class="slide s5" data-dur="8000">
       <div class="bg-word" style="bottom:40px;left:50%;transform:translateX(-50%)">2027</div>
       <div class="eyebrow">What's coming next</div>
-      <div class="bignum amber" id="n-next">${nextDays === 0 && nextAmt > 0 ? 'Today! 🎉' : nextDays + ' days'}</div>
-      <div class="descriptor">${nextDays === 0 && nextAmt > 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.' : 'Until your next payout'+(nextAmt>0?' of ₹'+nextAmt.toLocaleString('en-IN'):'')+'.'}
+      <div class="bignum amber" id="n-next">${nextDays === null ? '—' : nextDays <= 0 ? (nextDays === 0 ? 'Today! 🎉' : 'Any day now') : nextDays + ' days'}</div>
+      <div class="descriptor">${nextDays === null ? '2027 starts strong.' : nextDays < 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' is on its way — arriving any day now.' : nextDays === 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.' : 'Your ₹'+nextAmt.toLocaleString('en-IN')+' payout is '+nextDays+' days away.'}
 <br>2027 starts strong.</div>
       ${nextAmt>0?`<div class="chip chip-white">₹${nextAmt.toLocaleString('en-IN')} due ${nextDate}</div>`:''}
       <button class="share-btn" onclick="shareRecap()">Share my 2026 Recap</button>
@@ -1771,7 +1772,7 @@ html,body{height:100%;background:#000}
 </div>
 </div>
 <script>
-const INVESTED=${invested};const EARNED=${earned};const NEXT_DAYS=${nextDays};
+const INVESTED=${invested};const EARNED=${earned};const NEXT_DAYS=${nextDays ?? 0};
 const MONTHS=${JSON.stringify(monthly.map(m=>m.monthLabel||['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m.month-1]))};
 const AMOUNTS=${JSON.stringify(AMOUNTS)};const IS_PAST=${JSON.stringify(IS_PAST)};const MAX_AMT=${MAX_AMT};const PEAK_IDX=${PEAK_IDX};
 const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let particles=[],parAnim=null;
