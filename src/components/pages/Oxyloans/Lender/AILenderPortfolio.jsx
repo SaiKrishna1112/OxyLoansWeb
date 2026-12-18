@@ -1620,7 +1620,8 @@ function buildWrappedHtml(d) {
   const invested        = d?.totalInvested      || 70205;
   const earned          = d?.totalEarned        || 9600;
   const smult           = d?.savingsMultiple    || 2.4;
-  const deals           = d?.activeDealsInYear  || 2;
+  const newDeals        = d?.newDealsJoined     || 1;   // deals joined in 2026
+  const deals           = d?.activeDealsInYear  || 2;   // all deals that paid in 2026
   const bestRoi         = d?.bestDealRoi        || 1.6;
   const nextAmt         = d?.nextPayoutAmount   || 0;
   const nextDate        = d?.nextPayoutDate     || '';
@@ -1725,8 +1726,8 @@ html,body{height:100%;background:#000}
       <div class="bg-word" style="top:80px;right:-30px;transform:rotate(6deg)">Invest</div>
       <div class="eyebrow">You trusted us with</div>
       <div class="bignum green" id="n-invested">₹0</div>
-      <div class="descriptor">Total invested across active deals — growing every month.</div>
-      <div class="chip chip-green">↑ ${deals} active deal${deals!==1?'s':''} running</div>
+      <div class="descriptor">New investments in 2026 — your capital at work.</div>
+      <div class="chip chip-green">↑ ${newDeals} new deal${newDeals!==1?'s':''} joined in 2026</div>
     </div>
     <div class="slide s2" data-dur="5500">
       <div class="bg-word" style="bottom:100px;left:-20px;transform:rotate(-5deg)">Earned</div>
