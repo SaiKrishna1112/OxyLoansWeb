@@ -15,6 +15,16 @@ import {
   getMembershipDetails,
 } from "../../../HttpRequest/afterlogin";
 import {
+  fetchSubscriptionOffer,
+  getFinalSubscriptionAmount,
+  formatRupee,
+  calculateTotalWithGST,
+  isActiveSubscriptionOffer,
+  resolveDiscountPercent,
+} from "./subscriptionOfferUtils";
+import { shouldHideMembershipOffers } from "./dealFeeFreeGate";
+import ActiveOfferPopup from "./ActiveOfferPopup";
+import {
   registersuccess,
   WarningAlertwithdrow,
   membershipsweetalert,
@@ -358,6 +368,32 @@ const membershipsweetalertconformation = (membership, no, feeAmountWithGst) => {
                       </h6>
                       </div>
                     <div className="row">
+                      {activeMembership && (
+                        <div className="col-12 mb-3">
+                          <div className="alert alert-info subscription-offer-banner mb-0">
+                            <strong>Membership already active</strong> until{" "}
+                            {activeMembership.validityDate}. No subscription payment is required
+                            right now.
+                          </div>
+                        </div>
+                      )}
+                      {subscriptionOffer &&
+                        isActiveSubscriptionOffer(subscriptionOffer) &&
+                        !shouldHideMembershipOffers([subscriptionOffer]) &&
+                        !membershipPaymentBlocked && (
+                        <div className="col-12 mb-3">
+                          <div className="alert alert-success subscription-offer-banner mb-0">
+                            <strong>
+                              {resolveDiscountPercent(subscriptionOffer) || 50}% membership
+                              discount active
+                            </strong>
+                            {" — "}
+                            pay the discounted amount below. After payment you get the same
+                            membership validity and benefits as a normal subscription. The offer
+                            becomes CLAIMED only after your wallet payment succeeds.
+                          </div>
+                        </div>
+                      )}
                       {console.log(membershipdata.data[6])}
 
                       {membershipdata.data.length !== 0 ? (
@@ -716,6 +752,10 @@ const membershipsweetalertconformation = (membership, no, feeAmountWithGst) => {
         </div>
         {/*Page wrapper */}
       </div>
+      <ActiveOfferPopup
+        offerTypeFilter="SUBSCRIPTION_DISCOUNT"
+        dismissKey="oxy_subscription_offer_popup_membership"
+      />
     </>
   );
 });

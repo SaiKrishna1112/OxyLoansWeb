@@ -208,7 +208,8 @@ export const LIVE_ACTIVE_LENDERS_API = `${API_USER_URL}activLendersParicipationA
 
 const PAGE_SIZE = 20;
 
-export const getToken = () => sessionStorage.getItem("accessToken");
+export const getToken = () =>
+  sessionStorage.getItem("accessToken") || localStorage.getItem("accessToken");
 
 export const clearAdminSession = () => {
   sessionStorage.removeItem("accessToken");
@@ -2035,6 +2036,78 @@ const fetchMonthPayments = async (headers, monthName, year, startDate, endDate) 
   return Array.isArray(res.data) ? res.data : [];
 };
 
+/** Secure interest list — frequency-aware, blocks double pay periods. */
+export const fetchSecureDealLevelInterestPaymentsInfo = async ({
+  monthName,
+  year,
+  status = "",
+  startDate = 0,
+  endDate = 0,
+  paymentType = "",
+} = {}) => {
+  const headers = requireAuth();
+  const q = new URLSearchParams();
+  if (status) q.set("status", status);
+  if (startDate) q.set("startDate", String(startDate));
+  if (endDate) q.set("endDate", String(endDate));
+  if (paymentType) q.set("paymentType", paymentType);
+  const qs = q.toString() ? `?${q.toString()}` : "";
+  const url = `${API_USER_URL}secureDealLevelInterestPaymentsInfo/${encodeURIComponent(monthName)}/${year}${qs}`;
+  const res = await axios.get(url, { headers, timeout: 180000 });
+  return Array.isArray(res.data) ? res.data : [];
+};
+
+/** Secure single-deal payment date update (blocks already-paid monthly/yearly periods). */
+export const secureUpdateInterestPaymentDate = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureUpdateInterestPaymentDate`, body, {
+    headers,
+    timeout: 60000,
+  });
+  return res.data;
+};
+
+/** Secure bulk payment date update for many deals. */
+export const secureUpdateInterestPaymentDatesBulk = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureUpdateInterestPaymentDatesBulk`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Secure lender interest preview for a deal (after payment date is set). */
+export const secureInterestDetailsForDeal = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureInterestDetailsForDeal`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Secure approve / generate interest excel (idempotent period guard). */
+export const secureInterestsApprovals = async (body) => {
+  const headers = requireAuth();
+  const res = await axios.post(`${API_USER_URL}secureInterestsApprovals`, body, {
+    headers,
+    timeout: 180000,
+  });
+  return res.data;
+};
+
+/** Load last paid principal/interest lenders for a deal (on-demand View). */
+export const fetchSecureDealLastPaidLenders = async (dealId, type = "PRINCIPAL") => {
+  const headers = requireAuth();
+  const q = new URLSearchParams({ type: String(type || "PRINCIPAL").toUpperCase() });
+  const res = await axios.get(
+    `${API_USER_URL}secureDealLastPaidLenders/${encodeURIComponent(dealId)}?${q.toString()}`,
+    { headers, timeout: 60000 }
+  );
+  return res.data;
+};
+
 const fetchLegacyUpcomingInterest = async (headers, daysAhead) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -2135,9 +2208,8 @@ export const loadCmsInterestPaymentsToday = async () => {
     if (err?.code === "ECONNABORTED") {
       throw new Error("CMS today request timed out.");
     }
-    if (!err?.response) {
-      throw new Error("Cannot reach backend (network error). Is the server running on port 8181?");
-    }
+    const connHint = backendConnectionHint(err);
+    if (connHint) throw new Error(connHint);
     throw new Error(serverErr || extractApiError(err) || "CMS today load failed");
   }
 };
@@ -2236,23 +2308,24 @@ export const loadDealRoiLenders = async (dealId, status = "ALL") => {
   return res.data?.data ?? res.data ?? [];
 };
 
-/** Live deals with tenure extensions — GET /v1/ai/admin/running-extended-deals?status=NOTYETCLOSED|CLOSED */
-export const loadRunningExtendedDeals = async (status = "NOTYETCLOSED") => {
+/** Live extended deals — GET /v1/ai/admin/running-extended-deals?status= */
+export const fetchRunningExtendedDeals = async (status = "NOTYETCLOSED") => {
   const headers = requireAuth();
   try {
     const res = await axios.get(
       `${AI_BASE_URL}admin/running-extended-deals?status=${encodeURIComponent(status)}`,
       { headers, timeout: 180000 }
     );
-    const data = res.data?.data ?? res.data;
-    return Array.isArray(data) ? data : [];
+    const rows = res.data?.data ?? res.data;
+    return Array.isArray(rows) ? rows : [];
   } catch (err) {
     if (err?.response?.status === 404) {
       throw new Error("Extended deals API not found on server.");
     }
-    const connHint = backendConnectionHint(err);
-    if (connHint) throw new Error(connHint);
-    throw new Error(err?.response?.data?.error || err?.message || "Running extended deals load failed");
+    if (!err?.response || err?.code === "ECONNREFUSED" || err?.code === "ECONNABORTED") {
+      throw new Error("Backend is not reachable. Check that the server is running and try again.");
+    }
+    throw new Error(extractApiError(err) || "Running extended deals load failed");
   }
 };
 

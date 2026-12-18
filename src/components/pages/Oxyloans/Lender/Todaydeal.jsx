@@ -10,6 +10,7 @@ import "./InvoiceGrid.css";
 import SideBar from "../../../SideBar/SideBar";
 import { Table, Pagination, Progress, Space } from "antd";
 import Borrowermodel from "../Utills/Modals/Borrowermodel";
+import ActiveOfferPopup from "./ActiveOfferPopup";
 
 const Todaydeal = () => {
   const navigate = useNavigate();
@@ -112,7 +113,12 @@ const Todaydeal = () => {
 
       response.then((data) => {
         console.log(data.data);
-        setRegularRunningDeal(data.data);
+        const deals = data.data;
+        if (!deals || (Array.isArray(deals) && deals.length === 0)) {
+          navigate("/regularRunningDeal");
+          return;
+        }
+        setRegularRunningDeal(deals);
       });
     };
 
@@ -406,6 +412,7 @@ const Todaydeal = () => {
         </div>
         {/* /Page Wrapper */}
       </div>
+      <ActiveOfferPopup />
       {/* /Main Wrapper */}
     </>
   );

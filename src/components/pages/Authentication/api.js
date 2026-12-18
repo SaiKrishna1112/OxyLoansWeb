@@ -211,6 +211,27 @@ export const RegisterUser = async (moblie) => {
     throw error;
   }
 };
+
+export const RegisterBorrowerUser = async (mobileNumber) => {
+  const data = {
+    citizenship: "NONNRI",
+    mobileNumber,
+    whatsAppSameAsMobileNumber: false,
+  };
+  const response = await axios.post(API_BASE_URL + "newUserRegistration", data);
+  return response.data.mobileOtpSession;
+};
+
+// Lender registration has its own OTP channel choice so borrower behavior stays independent.
+export const RegisterLenderUser = async (mobileNumber, mobileOtpChannel = "WHATSAPP") => {
+  const data = {
+    citizenship: "NONNRI",
+    mobileNumber,
+    whatsAppSameAsMobileNumber: mobileOtpChannel === "WHATSAPP",
+  };
+  const response = await axios.post(API_BASE_URL + "newUserRegistration", data);
+  return response.data.mobileOtpSession;
+};
 // a
 
 export const vaildateotp = async (
@@ -224,11 +245,15 @@ export const vaildateotp = async (
   userType,
   latitude,
   longitude,
-  signupSource
+  trackingId,
+  relationshipId,
+  signupSource,
+  mobileOtpChannel
 ) => {
-  const uniqnumber = localStorage.getItem("uniqnumber");
+  const uniqnumber = sessionStorage.getItem("uniqnumber");
   const utmForPartner = localStorage.getItem("type");
-  
+  const utmSource = sessionStorage.getItem("utmSource") !== null ? sessionStorage.getItem("utmSource") : "WEB";
+  const studentId = sessionStorage.getItem("studentId");
 
   if (uniqnumber === null) {
     var data = {
@@ -242,16 +267,22 @@ export const vaildateotp = async (
       citizenship: "NONNRI",
       projectType: "REACT",
       uniqueNumber: "0",
-      utm: "WEB",
+      utm: utmSource || "WEB",
       // uuid: "asdfghjkl",
       cifNumber: null,
       finoEmployeeMobileNumber: "0",
       latitude: latitude || null,
       longitude: longitude || null,
       signupSource: signupSource || null,
+      ...(mobileOtpChannel
+        ? {
+            mobileOtpChannel,
+            whatsAppSameAsMobileNumber: mobileOtpChannel === "WHATSAPP",
+          }
+        : {}),
     };
   } else {
-    var data = {
+    data = {
       mobileNumber: moblie,
       mobileOtpSession: session,
       mobileOtpValue: otp_data,
@@ -263,13 +294,19 @@ export const vaildateotp = async (
       uniqueNumber: uniqnumber,
       projectType: "REACT",
       utmForPartner: "",
-      utm: "WEB",
+      utm: utmSource || "WEB",
       cifNumber: null,
       finoEmployeeMobileNumber: null,
       // uuid: "asdfghjkl",
       latitude: latitude || null,
       longitude: longitude || null,
       signupSource: signupSource || null,
+      ...(mobileOtpChannel
+        ? {
+            mobileOtpChannel,
+            whatsAppSameAsMobileNumber: mobileOtpChannel === "WHATSAPP",
+          }
+        : {}),
     };
   }
   if (utmForPartner === "Borrower") {
@@ -278,15 +315,65 @@ export const vaildateotp = async (
     // localStorage.setItem("type", "")
   }
   try {
-    const response = await axios.post(
-      API_BASE_URL + "newUserRegistration",
-      data
-    );
+      const params = {};
 
-    return {
-      responseData: response.data,
-    };
-  } catch (error) {
-    throw error;
-  }
+      if (trackingId) {
+        params.trackingId = trackingId;
+      }
+
+      if (relationshipId) {
+        params.relationshipId = relationshipId;
+      }
+
+      if (studentId) {
+        params.studentId = studentId;
+      }
+
+      const response = await axios.post(
+        API_BASE_URL + "newUserRegistration",
+        data,
+        {
+          params,
+        }
+      );
+
+      return {
+        responseData: response.data,
+      };
+    } catch (error) {
+      throw error;
+    }
 };
+
+// Dedicated lender verification helper; borrower callers continue using vaildateotp.
+export const ValidateLenderOtp = async (
+  email,
+  mobileNumber,
+  otp,
+  name,
+  password,
+  session,
+  referrerId,
+  userType,
+  latitude,
+  longitude,
+  trackingId,
+  relationshipId,
+  signupSource,
+  mobileOtpChannel
+) => vaildateotp(
+  email,
+  mobileNumber,
+  otp,
+  name,
+  password,
+  session,
+  referrerId,
+  userType,
+  latitude,
+  longitude,
+  trackingId,
+  relationshipId,
+  signupSource,
+  mobileOtpChannel
+);

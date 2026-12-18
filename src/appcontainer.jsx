@@ -52,8 +52,8 @@ const Spining = React.lazy(() =>
   import("./components/pages/Oxyloans/Lender/Spining")
 );
 
-const Signup = React.lazy(() =>
-  import("./components/pages/Authentication/Signup")
+const Loginsso = React.lazy(() =>
+  import("./components/pages/Authentication/Loginsso")
 );
 const Loginotp = React.lazy(() =>
   import("./components/pages/Authentication/Loginotp")
@@ -302,6 +302,10 @@ const MyOffers = React.lazy(() =>
   import("./components/pages/Oxyloans/Lender/MyOffers")
 );
 
+const ReactivationMyOffers = React.lazy(() =>
+  import("./components/pages/Oxyloans/Lender/ReactivationMyOffers")
+);
+
 const LenderMarketplaceConsent = React.lazy(() =>
   import("./components/pages/Oxyloans/Lender/LenderMarketplaceConsent")
 );
@@ -382,8 +386,8 @@ export const newRouter = createBrowserRouter([
     errorElement: <Error404></Error404>,
   },
   {
-    path: "/signup",
-    element: <Signup />,
+    path: "/loginsso",
+    element: <Loginsso />,
     errorElement: <Error404></Error404>,
   },
   {
@@ -793,6 +797,11 @@ export const newRouter = createBrowserRouter([
   {
     path: "/my-offers",
     element: <MyOffers />,
+    errorElement: <Error404></Error404>,
+  },
+  {
+    path: "/my-reactivation-offers",
+    element: <ReactivationMyOffers />,
     errorElement: <Error404></Error404>,
   },
   {

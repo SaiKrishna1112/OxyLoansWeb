@@ -3420,6 +3420,15 @@ export const getUserReactivationOffers = async () => {
       o.redeemed === "true" ||
       o.claimStatus === "CLAIMED" ||
       o.status === "CLAIMED";
+    const eligible =
+      !redeemed &&
+      (o.eligible === true ||
+        o.eligible === "true" ||
+        (o.eligible == null && !redeemed)); // backward compatible if API omits flag
+    const segmentCode =
+      typeof o.segment === "string"
+        ? o.segment
+        : o.segment?.name || o.segmentCode || null;
     return {
       offerId: o.id ?? o.offerId,
       title: o.title,
@@ -3430,6 +3439,15 @@ export const getUserReactivationOffers = async () => {
       claimStatus: redeemed ? "CLAIMED" : o.claimStatus || "ACTIVE",
       ctaUrl: o.ctaUrl,
       redeemed,
+      eligible,
+      assignedToUser:
+        o.assignedToUser === true ||
+        o.assignedToUser === "true" ||
+        o.mappedToUser === true ||
+        o.mappedToUser === "true",
+      segment: segmentCode,
+      segmentLabel: o.segmentLabel || null,
+      disabledReason: o.disabledReason || null,
       assignedAt: o.approvedAt || o.assignedAt || o.generatedAt,
       claimedAt: o.claimedAt || null,
       expiresAt: o.expiresAt || null,

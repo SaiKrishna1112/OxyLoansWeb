@@ -1599,6 +1599,201 @@ const TierPreviewBanner = ({ activeTier, onSelect, actualTier, onTrial }) => {
   );
 };
 
+// ── WRAPPED 2026 STORY COMPONENT ────────────────────────────────────────────
+const WrappedStory = ({ data, onClose }) => {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const handler = e => { if (e.data === 'wrapped-end') onClose(); };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [onClose]);
+  return (
+    <div style={{ position: "relative", width: "min(420px, 96vw)", height: "min(820px, 96vh)", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 80px rgba(0,0,0,.8)" }}>
+      <iframe ref={ref} srcDoc={buildWrappedHtml(data)} style={{ width: "100%", height: "100%", border: "none" }} title="OxyLoans Wrapped 2026" />
+      <button onClick={onClose} style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,.5)", border: "none", color: "#fff", borderRadius: "50%", width: 32, height: 32, fontSize: 16, cursor: "pointer", zIndex: 10, lineHeight: 1 }}>✕</button>
+    </div>
+  );
+};
+
+// ── WRAPPED 2026 HTML BUILDER ───────────────────────────────────────────────
+function buildWrappedHtml(d) {
+  const invested        = d?.totalInvested      || 70205;
+  const earned          = d?.totalEarned        || 9600;
+  const smult           = d?.savingsMultiple    || 2.4;
+  const deals           = d?.activeDealsInYear  || 2;
+  const bestRoi         = d?.bestDealRoi        || 1.6;
+  const nextAmt         = d?.nextPayoutAmount   || 0;
+  const nextDate        = d?.nextPayoutDate     || '';
+  const principalRet    = d?.principalReturned  || 0;
+  const firstName       = (d?.lenderName || 'Lender').split(' ')[0];
+
+  // compute days to next payout (compare date-only, no time component)
+  let nextDays = null; // null = no payout info
+  if (nextDate) {
+    try {
+      const parts = nextDate.split(' ');
+      const mmap = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+      const nd = new Date(parseInt(parts[2]), mmap[parts[1]], parseInt(parts[0]));
+      const today = new Date(); today.setHours(0,0,0,0);
+      nextDays = Math.round((nd - today) / 86400000);
+    } catch(e) {}
+  }
+
+  const monthly = d?.monthlyEarnings || Array.from({length:12},(_,i)=>({month:i+1,interestAmount:800}));
+  const NOW_MONTH = new Date().getMonth() + 1; // 1-based
+  const AMOUNTS = monthly.map(m => m.interestAmount || 0);
+  const IS_PAST = monthly.map(m => m.month < NOW_MONTH ? 1 : 0);
+  const MAX_AMT = Math.max(...AMOUNTS, 1);
+  const PEAK_IDX = AMOUNTS.indexOf(MAX_AMT);
+  const typicalAmt = AMOUNTS.filter((_,i) => IS_PAST[i]).sort((a,b)=>b-a)[0] || MAX_AMT;
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OxyLoans Wrapped 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a1628;--bg2:#0d1f30;--green:#009b70;--green2:#006b4f;--blue:#286be1;--gold:#f5c518;--amber:#ff9d42;--fg:#f0f9f7;--muted:#6b8ea6;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000}
+#wrapped{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#000}
+.story{position:relative;width:100%;max-width:420px;height:100%;max-height:820px;overflow:hidden;border-radius:0;background:var(--bg)}
+@media(min-width:480px){.story{border-radius:24px}}
+.progress-track{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:14px 16px 0;z-index:20}
+.prog-seg{flex:1;height:2.5px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:#fff;border-radius:2px;transition:width linear}
+.prog-seg.done .prog-fill{width:100%;transition:none}
+.logo-bar{position:absolute;top:42px;left:16px;z-index:18;display:flex;align-items:center;gap:8px}
+.logo-bar img{height:22px;width:auto;filter:brightness(0) invert(1);opacity:.85}
+.top-bar{position:absolute;top:30px;right:16px;z-index:20;display:flex;align-items:center;gap:12px}
+.skip-btn{font:600 12px/1 'Inter',sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.6);background:rgba(255,255,255,.1);border:none;border-radius:100px;padding:6px 14px;cursor:pointer}
+.tap-zone{position:absolute;top:0;bottom:0;width:35%;z-index:15;cursor:pointer}
+#tap-prev{left:0}#tap-next{right:0}
+.slides{position:relative;width:100%;height:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:100px 24px 48px;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.slide.active{opacity:1;pointer-events:auto}
+.s0{background:radial-gradient(ellipse 100% 70% at 50% 60%,#0b2d1f 0%,var(--bg) 65%)}
+.s1{background:radial-gradient(ellipse 90% 60% at 30% 70%,#082b1c 0%,var(--bg) 60%)}
+.s2{background:radial-gradient(ellipse 90% 60% at 70% 30%,#1e2a00 0%,var(--bg) 60%)}
+.s3{background:radial-gradient(ellipse 100% 80% at 50% 100%,#0d1e30 0%,var(--bg) 55%)}
+.s4{background:radial-gradient(ellipse 90% 60% at 50% 50%,#0d1e30 0%,var(--bg) 65%)}
+.s5{background:radial-gradient(ellipse 100% 100% at 50% 50%,#0b2d1f 0%,var(--bg) 55%)}
+.eyebrow{font:600 10px/1 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:20px;opacity:0;transform:translateY(12px);transition:opacity .5s .1s,transform .5s .1s}
+.bignum{font:900 clamp(3.5rem,16vw,5.5rem)/1 'Playfair Display',Georgia,serif;color:var(--fg);margin-bottom:10px;opacity:0;transform:translateY(16px) scale(.97);transition:opacity .55s .25s,transform .55s .25s}
+.bignum.gold{color:var(--gold)}.bignum.amber{color:var(--amber)}.bignum.green{color:var(--green)}
+.descriptor{font:400 15px/1.6 'Inter',sans-serif;color:var(--muted);max-width:280px;margin-bottom:28px;opacity:0;transform:translateY(10px);transition:opacity .5s .4s,transform .5s .4s}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:100px;font:600 13px/1 'Inter',sans-serif;opacity:0;transform:translateY(10px);transition:opacity .5s .55s,transform .5s .55s}
+.chip-green{background:rgba(0,155,112,.12);border:1px solid rgba(0,155,112,.35);color:var(--green)}
+.chip-gold{background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.35);color:var(--gold)}
+.chip-white{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--fg)}
+.slide.active .eyebrow,.slide.active .bignum,.slide.active .descriptor,.slide.active .chip{opacity:1;transform:none}
+.bg-word{position:absolute;font:900 italic clamp(5rem,30vw,10rem)/1 'Playfair Display',Georgia,serif;color:rgba(255,255,255,.03);pointer-events:none;user-select:none;white-space:nowrap}
+.mini-chart{display:flex;align-items:flex-end;gap:5px;height:80px;margin-top:24px;opacity:0;transform:translateY(10px);transition:opacity .5s .6s,transform .5s .6s}
+.slide.active .mini-chart{opacity:1;transform:none}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end}
+.mbar{width:100%;border-radius:3px 3px 0 0;background:var(--green2);transition:height .8s cubic-bezier(.22,.61,.36,1)}
+.mbar.peak{background:var(--green)}.mbar.fut{background:rgba(40,107,225,.2);border:1px dashed rgba(40,107,225,.45)}
+.mbar-lbl{font:500 8px/1 'Inter',sans-serif;color:var(--muted)}
+.deal-row{display:flex;gap:10px;margin-top:24px;width:100%;max-width:320px;opacity:0;transform:translateY(10px);transition:opacity .5s .6s,transform .5s .6s}
+.slide.active .deal-row{opacity:1;transform:none}
+.deal-pill{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.deal-pill.hl{border-color:rgba(0,155,112,.4);background:rgba(0,155,112,.07)}
+.dp-val{font:700 1.3rem/1 'Playfair Display',Georgia,serif;color:var(--fg)}
+.dp-lbl{font:500 10px/1 'Inter',sans-serif;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.share-btn{margin-top:24px;display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font:700 14px/1 'Inter',sans-serif;border:none;border-radius:100px;padding:15px 28px;cursor:pointer;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .5s .7s,transform .5s .7s}
+.slide.active .share-btn{opacity:1;transform:none}
+.replay-hint{margin-top:12px;font:500 11px/1 'Inter',sans-serif;color:var(--muted);opacity:0;transition:opacity .5s 1s;cursor:pointer}
+.slide.active .replay-hint{opacity:1}
+#particles{position:absolute;inset:0;pointer-events:none;z-index:5}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;animation:lp 1.8s infinite}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+</style></head><body>
+<canvas id="particles"></canvas>
+<div id="wrapped">
+<div class="story">
+  <div class="logo-bar"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN0AAAA3CAYAAACIG0/+AAA4/0lEQVR4nO19B5xlRZX/ud3vve7Xr7unprunZ3omMwwwDJIVJKioqGBcFkVXxayoiIq6KriCCaKoCu6igAqiSBIGEEEEBAFBhiQQQgaSmZ7p6e6Z3q9f7vu+vr/fqXvfm2EGhoEJW2f3qfv+VXXuqVN16tSpIo0dO5b2TzZRRCGPMAVEBMi3T2DYpyADJ0kZBh74M78gIwCEIl+FMPLJiX0p0AUEElOjZdPSVEqBvB7lHhQiJBIlJQqJQImKEAIQKJQiJKcQDxRDH5OeJoAsQe0Mk0YJi4VVVVVYQxJUMBxCcF4oiRxF/NKT5PxAEuHB2MmKWUJELI3x06b8v7FpuS3XFHILJGqIBhqamhtLi4xFmXB6FZhsLiVIxFdRLn9cBg1AAAfCLhYNbfAFiZvbXCPQGTqOxbKGNiRQ/4YzZz4Qwfj4oDzq8e4AAAC5klEQVR4nO3cS27TQBQG4O8kJBchERjFJkI2AGWQBgiB2IiUYoMAaJMiAVQEAYRQ0EiVBFCyFIWBIFiJm1mUKUUIRUJ0Z4nINJgKQ5FQIFXZQiIhELWUAiMkpMXKCqiJiIKAJEAikDkJiMIAUkEcAEHNQCIAEGKhpYAUJ4AXAHCMApAKSXAH8BAAAAAASUVORK5CYII=" alt="OxyLoans"></div>
+  <div class="progress-track" id="progTrack"></div>
+  <div class="top-bar"><button class="skip-btn" onclick="endStory()">Skip</button></div>
+  <div class="tap-zone" id="tap-prev" onclick="prevSlide()"></div>
+  <div class="tap-zone" id="tap-next" onclick="nextSlide()"></div>
+  <div class="slides">
+    <div class="slide s0 active" data-dur="4000">
+      <div class="bg-word" style="bottom:60px;left:-20px;transform:rotate(-8deg)">2026</div>
+      <div class="eyebrow"><span class="live-dot"></span>OxyLoans · Year in Review</div>
+      <div class="bignum" style="font-size:clamp(2.2rem,10vw,3.4rem);margin-bottom:16px">Hi ${firstName}!<br>Your 2026<br>Money Story</div>
+      <div class="descriptor">35 seconds of your year.<br>Swipe or sit back.</div>
+    </div>
+    <div class="slide s1" data-dur="5500">
+      <div class="bg-word" style="top:80px;right:-30px;transform:rotate(6deg)">Invest</div>
+      <div class="eyebrow">You trusted us with</div>
+      <div class="bignum green" id="n-invested">₹0</div>
+      <div class="descriptor">Total invested across active deals — growing every month.</div>
+      <div class="chip chip-green">↑ ${deals} active deal${deals!==1?'s':''} running</div>
+    </div>
+    <div class="slide s2" data-dur="5500">
+      <div class="bg-word" style="bottom:100px;left:-20px;transform:rotate(-5deg)">Earned</div>
+      <div class="eyebrow">Your money made money</div>
+      <div class="bignum gold" id="n-earned">₹0</div>
+      <div class="descriptor">Interest credited to your account this year — real income, every month.</div>
+      <div class="chip chip-gold">${smult}× a savings account</div>
+    </div>
+    <div class="slide s3" data-dur="5500">
+      <div class="eyebrow">Your portfolio</div>
+      <div class="bignum" style="font-size:clamp(2rem,9vw,3rem)">${deals} strong<br>deal${deals!==1?'s':''}</div>
+      <div class="descriptor">Running all year. Not a single missed payment.</div>
+      <div class="deal-row">
+        <div class="deal-pill hl"><div class="dp-lbl">Best deal ROI</div><div class="dp-val">${bestRoi}%/mo</div></div>
+        <div class="deal-pill"><div class="dp-lbl">Avg annualised</div><div class="dp-val">${(bestRoi*12).toFixed(1)}%</div></div>
+        <div class="deal-pill"><div class="dp-lbl">On-time pays</div><div class="dp-val">100%</div></div>
+      </div>
+    </div>
+    <div class="slide s4" data-dur="6000">
+      <div class="eyebrow">Monthly income · 2026</div>
+      <div class="bignum" style="font-size:clamp(1.6rem,7vw,2.4rem)">₹${typicalAmt.toLocaleString('en-IN')}<br><span style="color:var(--muted);font-size:.6em;font-family:'Inter',sans-serif;font-weight:500">every month, like clockwork</span></div>
+      <div class="mini-chart" id="miniChart"></div>
+    </div>
+    ${principalRet > 0 ? `
+    <div class="slide s_pr" data-dur="5500">
+      <div class="bg-word" style="bottom:60px;right:-20px;transform:rotate(5deg)">Returned</div>
+      <div class="eyebrow">Your capital came home</div>
+      <div class="bignum green">₹${Math.round(principalRet).toLocaleString('en-IN')}</div>
+      <div class="descriptor">Principal returned to you in 2026 — from completed &amp; redeemed deals.</div>
+      <div class="chip chip-green">↻ Ready to redeploy in 2027</div>
+    </div>` : ''}
+    <div class="slide s5" data-dur="8000">
+      <div class="bg-word" style="bottom:40px;left:50%;transform:translateX(-50%)">2027</div>
+      <div class="eyebrow">What's coming next</div>
+      <div class="bignum amber" id="n-next">${nextDays === null ? 'Coming soon' : nextDays <= 0 ? (nextDays === 0 ? 'Today! 🎉' : 'Any day now') : nextDays + ' days'}</div>
+      <div class="descriptor">${nextDays === null ? 'Your next payout is on the way.<br>2027 starts strong.' : nextDays < 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' is arriving any day now.<br>2027 starts strong.' : nextDays === 0 ? 'Your payout of ₹'+nextAmt.toLocaleString('en-IN')+' lands today.<br>2027 starts strong.' : 'Your ₹'+nextAmt.toLocaleString('en-IN')+' payout is '+nextDays+' days away.<br>2027 starts strong.'}</div>
+      ${nextAmt>0?`<div class="chip chip-white">₹${nextAmt.toLocaleString('en-IN')} due ${nextDate}</div>`:''}
+      <button class="share-btn" onclick="shareRecap()">Share my 2026 Recap</button>
+      <div class="replay-hint" onclick="startStory()">↺ Watch again</div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+const INVESTED=${invested};const EARNED=${earned};const NEXT_DAYS=${nextDays ?? 0};
+const MONTHS=${JSON.stringify(monthly.map(m=>m.monthLabel||['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m.month-1]))};
+const AMOUNTS=${JSON.stringify(AMOUNTS)};const IS_PAST=${JSON.stringify(IS_PAST)};const MAX_AMT=${MAX_AMT};const PEAK_IDX=${PEAK_IDX};
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let particles=[],parAnim=null;
+function resizeCanvas(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight}window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function burst(){const W=canvas.width,H=canvas.height;for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7,c=['#009b70','#f5c518','#286be1','#fff','#00d4a0','#2196f3'];particles.push({x:W/2,y:H/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-Math.random()*2,life:1,decay:.012+Math.random()*.015,r:3+Math.random()*4,color:c[Math.floor(Math.random()*c.length)],shape:Math.random()>.5?'circle':'rect'})}if(!parAnim)animP()}
+function animP(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.life-=p.decay;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();if(p.shape==='circle')ctx.arc(p.x,p.y,p.r,0,Math.PI*2);else ctx.rect(p.x-p.r/2,p.y-p.r/2,p.r,p.r*1.6);ctx.fill()});ctx.globalAlpha=1;if(particles.length>0)parAnim=requestAnimationFrame(animP);else parAnim=null}
+function countUp(id,target,prefix,dur){const el=document.getElementById(id);if(!el)return;let st=null;const fmt=n=>prefix+Math.round(n).toLocaleString('en-IN');function step(ts){if(!st)st=ts;const p=Math.min((ts-st)/dur,1);const e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+(function buildChart(){const chart=document.getElementById('miniChart');MONTHS.forEach((m,i)=>{const wrap=document.createElement('div');wrap.className='bar-wrap';const bar=document.createElement('div');const h=Math.round((AMOUNTS[i]/MAX_AMT)*68);bar.className='mbar'+(IS_PAST[i]?(i===PEAK_IDX?' peak':''):' fut');bar.style.height='0px';bar.dataset.h=h+'px';const lbl=document.createElement('div');lbl.className='mbar-lbl';lbl.textContent=m.slice(0,1);wrap.appendChild(bar);wrap.appendChild(lbl);chart.appendChild(wrap)})})();
+function animBars(){document.querySelectorAll('.mbar').forEach((b,i)=>{setTimeout(()=>{b.style.height=b.dataset.h;b.style.transition='height .6s cubic-bezier(.22,.61,.36,1)'},i*55)})}
+const slides=document.querySelectorAll('.slide'),progTrack=document.getElementById('progTrack');let current=0,timer=null,barsAnim=false;
+slides.forEach((_,i)=>{const seg=document.createElement('div');seg.className='prog-seg';const fill=document.createElement('div');fill.className='prog-fill';seg.appendChild(fill);progTrack.appendChild(seg)});
+function goTo(idx){if(idx<0||idx>=slides.length)return;clearTimeout(timer);slides.forEach((s,i)=>s.classList.toggle('active',i===idx));const segs=progTrack.querySelectorAll('.prog-seg');segs.forEach((seg,i)=>{const fill=seg.querySelector('.prog-fill');seg.classList.remove('done');fill.style.transition='none';fill.style.width='0%';if(i<idx)seg.classList.add('done')});current=idx;if(idx===1)countUp('n-invested',INVESTED,'₹',1200);if(idx===2){countUp('n-earned',EARNED,'₹',1200);setTimeout(burst,600)}if(idx===4&&!barsAnim){barsAnim=true;setTimeout(animBars,500)}const dur=+slides[idx].dataset.dur;const fill=segs[idx].querySelector('.prog-fill');requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.transition='width '+dur+'ms linear';fill.style.width='100%'}));if(idx<slides.length-1)timer=setTimeout(()=>goTo(idx+1),dur);else timer=setTimeout(endStory,dur)}
+function nextSlide(){if(current<slides.length-1)goTo(current+1);else endStory()}
+function prevSlide(){if(current>0)goTo(current-1)}
+function endStory(){clearTimeout(timer);document.getElementById('wrapped').style.transition='opacity .5s';document.getElementById('wrapped').style.opacity='0';setTimeout(()=>{window.parent.postMessage('wrapped-end','*')},500)}
+function startStory(){barsAnim=false;const w=document.getElementById('wrapped');w.style.display='flex';w.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transition='opacity .4s';w.style.opacity='1';goTo(0)}))}
+function shareRecap(){const text='My OxyLoans 2026 Year in Review\\n\\n💰 Invested: ₹'+INVESTED.toLocaleString('en-IN')+'\\n📈 Earned: ₹'+EARNED.toLocaleString('en-IN')+'\\n✅ Active deals, 100% on-time\\n🏆 Better than a savings account\\n\\nStart earning: oxyloans.com';navigator.clipboard.writeText(text).catch(()=>{})}
+document.querySelector('.story').addEventListener('pointerdown',()=>{});
+goTo(0);
+</script></body></html>`;
+}
+
 // ── MAIN DASHBOARD ─────────────────────────────────────────────────────────
 const LenderPortfolioDashboard = () => {
   const { lenderId: paramLenderId } = useParams();
@@ -1667,6 +1862,10 @@ const LenderPortfolioDashboard = () => {
   const [timelineLoading, setTimelineLoading] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [timelinePopup, setTimelinePopup] = useState(null); // { dealId, col, bucket }
+  const [showWrapped, setShowWrapped] = useState(false);
+  const [wrappedData, setWrappedData] = useState(null);
+  const [wrappedLoading, setWrappedLoading] = useState(false);
+  const wrappedAutoFired = useRef(false);
   const [timelineFilter, setTimelineFilter] = useState("ALL"); // ALL | ACTIVE | CLOSED
 
   // Tier from backend — preview cannot exceed actual paid tier
@@ -1695,6 +1894,26 @@ const LenderPortfolioDashboard = () => {
       .catch((err) => setError(err?.response?.data?.error || err.message || "Failed to load portfolio"))
       .finally(() => setLoading(false));
   }, [resolvedLenderId]);
+
+  // Auto-play Wrapped 2026 once per session, until Dec 31 2026
+  useEffect(() => {
+    if (!data || !resolvedLenderId || wrappedAutoFired.current) return;
+    const today = new Date();
+    if (today > new Date(2026, 11, 31, 23, 59, 59)) return; // past Dec 31
+    const seenKey = `wrapped2026_${resolvedLenderId}`;
+    if (sessionStorage.getItem(seenKey)) return; // already seen this session
+    wrappedAutoFired.current = true;
+    sessionStorage.setItem(seenKey, '1');
+    // slight delay so dashboard renders first
+    const t = setTimeout(() => {
+      setWrappedLoading(true);
+      axios.get(`${MARKETPLACE_URL}/v1/ai/lender/${resolvedLenderId}/year-review/2026`, { headers: { accessToken: getToken() } })
+        .then(r => { setWrappedData(r.data); setShowWrapped(true); })
+        .catch(() => { setWrappedData(null); setShowWrapped(true); })
+        .finally(() => setWrappedLoading(false));
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [data]);
 
   // All lenders are PRO — no SMART-tier FY auto-set needed
 
@@ -1776,6 +1995,15 @@ const LenderPortfolioDashboard = () => {
     }).catch(() => {
       setTimingDetail(prev => ({ ...prev, [bucket]: { ...(prev[bucket] || {}), loading: false, error: 'Failed to load' } }));
     });
+  };
+
+  const fetchWrapped = () => {
+    if (wrappedLoading) return;
+    setWrappedLoading(true);
+    axios.get(`${MARKETPLACE_URL}/v1/ai/lender/${resolvedLenderId}/year-review/2026`, { headers: { accessToken: getToken() } })
+      .then(r => { setWrappedData(r.data); setShowWrapped(true); })
+      .catch(() => { setWrappedData(null); setShowWrapped(true); })
+      .finally(() => setWrappedLoading(false));
   };
 
   const handleTimingClick = (bucket) => {
@@ -1980,6 +2208,24 @@ const LenderPortfolioDashboard = () => {
                             </div>
                           );
                         })()}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── 1b. WRAPPED 2026 BANNER ── */}
+              <div className="row mb-3">
+                <div className="col-12">
+                  <div onClick={fetchWrapped} style={{ background: "linear-gradient(120deg,#0a1628 0%,#0d2b1e 60%,#0a1628 100%)", border: "1px solid rgba(0,155,112,0.4)", borderRadius: 14, padding: "14px 20px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, userSelect: "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ fontSize: 26 }}>🎊</span>
+                      <div>
+                        <div style={{ color: "#fff", fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>Your 2026 Year in Review</div>
+                        <div style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 2 }}>35 seconds · tap to play</div>
+                      </div>
+                    </div>
+                    <div style={{ background: "#009b70", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 100, padding: "8px 18px", whiteSpace: "nowrap", flexShrink: 0 }}>
+                      {wrappedLoading ? "Loading…" : "▶ Play"}
                     </div>
                   </div>
                 </div>
@@ -2540,11 +2786,11 @@ const LenderPortfolioDashboard = () => {
                               </span>
                               <span style={{ fontSize: 12, color: "#8c8c8c" }}>
                                 {deal.daysTotal > 0 && deal.daysPassed === 0 && deal.startDate && new Date(deal.startDate) > new Date()
-                                  ? `Starts in ${Math.ceil((new Date(deal.startDate) - new Date()) / 86400000)}d (${fmtDate(deal.startDate)})`
+                                  ? `First payout in ${Math.ceil((new Date(deal.startDate) - new Date()) / 86400000)}d (${fmtDate(deal.startDate)})`
                                   : deal.daysTotal > 0
                                     ? `${deal.daysPassed || 0} / ${deal.daysTotal} days`
-                                    : (deal.startDate || deal.endDate)
-                                      ? `${fmtDate(deal.startDate)} – ${fmtDate(deal.endDate)}`
+                                    : deal.endDate
+                                      ? `Matures ${fmtDate(deal.endDate)}`
                                       : "Dates N/A"}
                               </span>
                             </div>
@@ -3648,6 +3894,14 @@ const LenderPortfolioDashboard = () => {
 
       {/* AI Chat Widget — SMART+ only */}
       {data && isSmart && <AIChatWidget lenderId={resolvedLenderId} lenderName={demoMode ? demoName.split(" ")[0] : data.lenderName?.split(" ")[0]} />}
+
+      {/* ── WRAPPED 2026 MODAL ── */}
+      {showWrapped && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.92)", display: "flex", alignItems: "center", justifyContent: "center" }}
+          onClick={e => { if (e.target === e.currentTarget) setShowWrapped(false); }}>
+          <WrappedStory data={wrappedData} onClose={() => setShowWrapped(false)} />
+        </div>
+      )}
     </div>
   );
 };

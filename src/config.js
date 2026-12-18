@@ -1,36 +1,42 @@
+function trimTrailingSlash(url) {
+  return typeof url === "string" ? url.replace(/\/+$/, "") : url;
+}
+
+function isLocalHostUrl(url) {
+  try {
+    const { hostname: urlHost } = new URL(url);
+    return urlHost === "localhost" || urlHost === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
 const hostname = typeof window !== "undefined" ? window.location.hostname : "localhost";
+const envBaseUrl = trimTrailingSlash(process.env.REACT_APP_BASE_URL || "");
+const envAiChatUrl = trimTrailingSlash(process.env.REACT_APP_AI_CHAT_URL || "");
+const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1";
+const isTestHost =
+  hostname === "15.207.239.145" ||
+  hostname === "ec2-15-207-239-145.ap-south-1.compute.amazonaws.com" ||
+  hostname.includes("ap-south-1.compute.amazonaws.com");
 
-const BASE_URL =
-  hostname === "localhost" || hostname === "127.0.0.1"
-    ? "/oxyloans"
-    : hostname === "15.207.239.145" || hostname.includes("ap-south-1.compute.amazonaws.com")
-      ? "http://ec2-15-207-239-145.ap-south-1.compute.amazonaws.com:8080/oxyloans"
-      : "https://fintech.oxyloans.com/oxyloans";
+// Hostname wins over .env.production so test builds never call a stale IP (e.g. 35.154.108.71).
+const BASE_URL = isLocalHost
+  ? "http://localhost:8182/oxyloans"
+  : isTestHost
+    ? "http://15.207.239.145:8080/oxyloans"
+    : envBaseUrl || "https://fintech.oxyloans.com/oxyloans";
 
-const ENV =
-  hostname === "localhost" || hostname === "127.0.0.1"
-    ? "local"
-    : hostname === "15.207.239.145" || hostname.includes("ap-south-1.compute.amazonaws.com")
-      ? "test"
-      : "production";
-
-export const API_USER_URL = BASE_URL + "/v1/user/";
+const ENV = isLocalHost ? "local" : isTestHost ? "test" : "production";
+export const API_USER_URL = `${BASE_URL}/v1/user/`;
 export const MARKETPLACE_URL = BASE_URL;
 export const OFFER_ADMIN_API_URL = `${MARKETPLACE_URL}/v1/ai/admin/reactivation`;
-export const AI_CHAT_URL = `${BASE_URL}/v1/ai/chat`;
-
-// Firebase Web Push (same Firebase project as Android google-services.json)
-export const FCM_WEB_CONFIG = {
-  apiKey: "AIzaSyBlUH7WWkfkTC-b9awVhf97kPHMdIhtdmc",
-  authDomain: "oxyloans-293d0.firebaseapp.com",
-  projectId: "oxyloans-293d0",
-  storageBucket: "oxyloans-293d0.appspot.com",
-  messagingSenderId: "876676602395",
-  appId: "1:876676602395:web:71a77d0faf4729278d76be",
-};
-
-// Paste from Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates
-export const FCM_VAPID_KEY = "BNG4vn_7cjDaEX35WMn-4xInGKXlSUGXrezre3Bf5kJn1wUEYCXWDBwCwjW8n33PTymHAhkScpDH5BGlBrYcZsk" || "";
+export const AI_CHAT_URL =
+  envAiChatUrl
+    ? envAiChatUrl
+    : process.env.REACT_APP_AI_CHAT_URL && isLocalHostUrl(process.env.REACT_APP_AI_CHAT_URL)
+      ? trimTrailingSlash(process.env.REACT_APP_AI_CHAT_URL)
+      : `${BASE_URL}/v1/ai/chat`;
 
 export const DEV_BYPASS_TOKEN = "";
 
@@ -39,3 +45,14 @@ export { ENV, BASE_URL };
 export const AI_DASHBOARD_USE_STATIC = false;
 export const DEV_ADMIN_MOBILE = "";
 export const DEV_OTP = "";
+
+export const FCM_WEB_CONFIG = {
+  apiKey: process.env.REACT_APP_FCM_API_KEY || "",
+  authDomain: process.env.REACT_APP_FCM_AUTH_DOMAIN || "",
+  projectId: process.env.REACT_APP_FCM_PROJECT_ID || "",
+  storageBucket: process.env.REACT_APP_FCM_STORAGE_BUCKET || "",
+  messagingSenderId: process.env.REACT_APP_FCM_MESSAGING_SENDER_ID || "",
+  appId: process.env.REACT_APP_FCM_APP_ID || "",
+};
+
+export const FCM_VAPID_KEY = process.env.REACT_APP_FCM_VAPID_KEY || "";

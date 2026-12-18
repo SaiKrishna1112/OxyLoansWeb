@@ -20,6 +20,7 @@ import {
   SharedBankAccountsPanel,
   ViewPaymentsPanel,
 } from "./AdminFeaturePanels";
+import SecureInterestPaymentsPanel from "./SecureInterestPaymentsPanel";
 import AdminPrioritiesPanel from "./AdminPrioritiesPanel";
 import { AdminDealRoiTable } from "./AdminDealRoiTable";
 import { AdminFyEarnersPanel } from "./AdminFyEarnersPanel";
@@ -27,10 +28,11 @@ import AdminBorrowerOverview from "./AdminBorrowerOverview";
 import AdminFdStatistics from "./AdminFdStatistics";
 import AdminWalletBreakdown from "./AdminWalletBreakdown";
 import AdminWalletHubPanel from "./AdminWalletHubPanel";
+import AdminAIWalletLoadedUsers from "./AdminAIWalletLoadedUsers";
+import AdminAIPayslipReader from "./AdminAIPayslipReader";
 import {
   CmsPayoutsFullReport,
   RoiBasedDealsFullReport,
-  DealIntelligenceFullReport,
   MonthlyPayoutFullReport,
   BorrowerAccountsFullReport,
   BorrowerFeesFullReport,
@@ -263,10 +265,10 @@ export const buildFeatureLoader = (feature, fy, cache = {}) => {
     case "deals-directory":
     case "lender-directory":
     case "view-payments":
+    case "secure-interest-payments":
     case "cms-payments":
     case "cms-lender-payouts":
     case "roi-based-deals":
-    case "deal-intelligence":
       return async () => ({ ready: true });
 
     case "fy-earners":
@@ -380,6 +382,9 @@ export const FeatureContent = ({
     case "view-payments":
       return <ViewPaymentsPanel />;
 
+    case "secure-interest-payments":
+      return <SecureInterestPaymentsPanel />;
+
     case "operations-alerts":
       return <PriorityAlertsFullReport ctx={ctx} onOpenModule={onOpenModule} />;
 
@@ -441,6 +446,12 @@ export const FeatureContent = ({
 
     case "deal-intelligence":
       return <DealIntelligenceFullReport key={refreshNonce} />;
+
+    case "wallet-loaded-users":
+      return <AdminAIWalletLoadedUsers />;
+
+    case "payslip-reader":
+      return <AdminAIPayslipReader />;
 
     case "top-lenders":
       return (
@@ -618,6 +629,11 @@ export const getFeaturePreviewStats = (featureId, ctx, fy) => {
         { label: "Upcoming", value: "Interest" },
         { label: "Window", value: "3 days" },
       ];
+    case "secure-interest-payments":
+      return [
+        { label: "Guard", value: "Frequency" },
+        { label: "Mode", value: "No double pay" },
+      ];
     case "deal-intelligence":
       return [
         { label: "Fees", value: money(fees.borrowerFeesCollected) },
@@ -654,8 +670,8 @@ export const getFeaturePreviewStats = (featureId, ctx, fy) => {
       ];
     case "roi-based-deals":
       return [
-        { label: "ROI", value: "Monthly" },
-        { label: "Deals", value: "Search" },
+        { label: "ROI", value: "Deals" },
+        { label: "Lenders", value: "Active / Closed" },
       ];
     case "borrower-summary":
       return [

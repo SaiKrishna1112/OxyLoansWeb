@@ -14,7 +14,7 @@ import {
   PriorityTier,
 } from "./adminReportKit";
 import AdminCmsPaymentsPanel from "./AdminCmsPaymentsPanel";
-import AdminRoiDealsPanel, { AdminDealIntelligencePanel } from "./AdminRoiDealsPanel";
+import AdminRoiDealsPanel from "./AdminRoiDealsPanel";
 import AdminBorrowerOverview from "./AdminBorrowerOverview";
 import AdminFdStatistics from "./AdminFdStatistics";
 import AdminBorrowerFdHubPanel from "./AdminBorrowerFdHubPanel";
@@ -55,10 +55,6 @@ export const CmsPayoutsFullReport = () => (
 
 export const RoiBasedDealsFullReport = () => (
   <AdminRoiDealsPanel fullPage />
-);
-
-export const DealIntelligenceFullReport = () => (
-  <AdminDealIntelligencePanel />
 );
 
 export const MonthlyPayoutFullReport = ({ platform, fy }) => {

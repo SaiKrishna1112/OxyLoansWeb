@@ -58,7 +58,7 @@ export default function LenderUpgradePortal() {
 
   const [currentTier, setCurrentTier] = useState("FREE");
   const [onTrial, setOnTrial] = useState(false);
-  const [trialEndsOn, setTrialEndsOn] = useState("2026-08-01");
+  const [trialEndsOn, setTrialEndsOn] = useState("2026-10-19");
   const [validUntil, setValidUntil] = useState(null);
   const [pendingOrderId, setPendingOrderId] = useState(null);
   const [plansLoading, setPlansLoading] = useState(false);
@@ -268,140 +268,87 @@ export default function LenderUpgradePortal() {
 
   // ── Plans Screen ──────────────────────────────────────────────
   return (
-    <div className="main-wrapper">
-      <Header />
-      <SideBar />
-      <div className="page-wrapper">
-        <div style={styles.page}>
-          <div style={{ margin: "0 auto", padding: "30px 16px" }}>
-            {/* Header */}
-            <div style={{ textAlign: "center", marginBottom: 28 }}>
-              {/* <img
-            src="../../../assets/img/logo.png"
+    <div style={styles.page}>
+      <div style={{ maxWidth: 800, margin: "0 auto", padding: "30px 16px" }}>
+
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 28 }}>
+          <img
+            src="/assets/img/logo.png"
             alt="OxyLoans"
             style={{ height: 36, marginBottom: 10 }}
             onError={(e) => { e.target.style.display = "none"; }}
-          /> */}
-              <h3 style={{ fontWeight: 700, marginBottom: 6 }}>
-                AI Dashboard Plans
-              </h3>
-              <p style={{ color: "#8c8c8c", fontSize: 14 }}>
-                Unlock AI-powered insights on your lending portfolio
-              </p>
+          />
+          <h3 style={{ fontWeight: 700, marginBottom: 6 }}>
+            AI Dashboard Plans
+          </h3>
+          <p style={{ color: "#8c8c8c", fontSize: 14 }}>
+            Unlock AI-powered insights on your lending portfolio
+          </p>
 
-              {!onTrial && validUntil && (
-                <span
-                  style={{
-                    background: isPaidPro ? "#f0e6ff" : "#e6f4ff",
-                    color: isPaidPro ? "#722ed1" : "#1890ff",
-                    borderRadius: 20,
-                    padding: "4px 16px",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    display: "inline-block",
-                    marginTop: 8,
-                  }}
-                >
-                  {currentTier} Plan · Valid until{" "}
-                  {new Date(validUntil).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              )}
+          {!onTrial && validUntil && (
+            <span style={{
+              background: isPaidPro ? "#f0e6ff" : "#e6f4ff",
+              color: isPaidPro ? "#722ed1" : "#1890ff",
+              borderRadius: 20, padding: "4px 16px", fontSize: 13, fontWeight: 600,
+              display: "inline-block", marginTop: 8,
+            }}>
+              {currentTier} Plan · Valid until{" "}
+              {new Date(validUntil).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+            </span>
+          )}
 
-              {/* <div style={{ marginTop: 8 }}>
+          <div style={{ marginTop: 8, display: "flex", justifyContent: "center", gap: 20 }}>
+            <button
+              onClick={() => { window.location.href = `/lender-portfolio/${userId}`; }}
+              style={styles.linkBtn}
+            >
+              ← Dashboard
+            </button>
             <button onClick={handleLogout} style={styles.linkBtn}>Logout</button>
-          </div> */}
+          </div>
+        </div>
+
+        {/* Free trial banner */}
+        {onTrial && (
+          <div style={{
+            background: "linear-gradient(135deg, #4a148c 0%, #7b1fa2 100%)",
+            borderRadius: 14, padding: "16px 24px", marginBottom: 24,
+            display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12,
+          }}>
+            <div>
+              <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
+                🎁 Free PRO trial — ends October 19th
+              </div>
+              <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, marginTop: 3 }}>
+                Subscribe now and your plan stays valid until <strong>August 1, 2027</strong>
+              </div>
             </div>
+            <span style={{
+              background: "rgba(255,255,255,0.2)", color: "#fff",
+              borderRadius: 20, padding: "4px 14px", fontSize: 12, fontWeight: 600,
+            }}>
+              Trial ends {new Date(trialEndsOn).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+            </span>
+          </div>
+        )}
 
-            {/* Free trial banner */}
-            {onTrial && (
-              <div
-                style={{
-                  background:
-                    "linear-gradient(135deg, #4a148c 0%, #7b1fa2 100%)",
-                  borderRadius: 14,
-                  padding: "16px 24px",
-                  marginBottom: 24,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 12,
-                }}
-              >
-                <div>
-                  <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
-                    🎁 Free PRO trial — ends October 19th
-                  </div>
-                  <div
-                    style={{
-                      color: "rgba(255,255,255,0.8)",
-                      fontSize: 13,
-                      marginTop: 3,
-                    }}
-                  >
-                    Subscribe now and your plan stays valid until{" "}
-                    <strong>August 1, 2027</strong>
-                  </div>
-                </div>
-                <span
-                  style={{
-                    background: "rgba(255,255,255,0.2)",
-                    color: "#fff",
-                    borderRadius: 20,
-                    padding: "4px 14px",
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
-                  Trial ends{" "}
-                  {new Date(trialEndsOn).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-            )}
+        {planError && <div style={styles.errorBox}>{planError}</div>}
 
-            {planError && <div style={styles.errorBox}>{planError}</div>}
+        {pendingOrderId && onTrial && (
+          <div style={{ background: "#fff7e6", border: "1px solid #ffa940", borderRadius: 12, padding: "14px 20px", textAlign: "center", marginBottom: 24 }}>
+            <strong>Payment detected!</strong> You have a recent payment pending verification.{" "}
+            <button
+              onClick={handleVerifyPending}
+              disabled={verifying}
+              style={{ background: "#fa8c16", color: "#fff", border: "none", borderRadius: 8, fontWeight: 600, padding: "4px 16px", cursor: "pointer", marginLeft: 8 }}
+            >
+              {verifying ? "Verifying…" : "Activate Subscription"}
+            </button>
+          </div>
+        )}
 
-            {pendingOrderId && onTrial && (
-              <div
-                style={{
-                  background: "#fff7e6",
-                  border: "1px solid #ffa940",
-                  borderRadius: 12,
-                  padding: "14px 20px",
-                  textAlign: "center",
-                  marginBottom: 24,
-                }}
-              >
-                <strong>Payment detected!</strong> You have a recent payment
-                pending verification.{" "}
-                <button
-                  onClick={handleVerifyPending}
-                  disabled={verifying}
-                  style={{
-                    background: "#fa8c16",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    fontWeight: 600,
-                    padding: "4px 16px",
-                    cursor: "pointer",
-                    marginLeft: 8,
-                  }}
-                >
-                  {verifying ? "Verifying…" : "Activate Subscription"}
-                </button>
-              </div>
-            )}
-
-            {plansLoading ? (
+        {plansLoading ? (
               <p style={{ textAlign: "center", color: "#8c8c8c" }}>
                 Loading your plan…
               </p>
@@ -622,19 +569,9 @@ export default function LenderUpgradePortal() {
               </div>
             )}
 
-            <p
-              style={{
-                textAlign: "center",
-                color: "#bfbfbf",
-                fontSize: 12,
-                marginTop: 32,
-              }}
-            >
-              Annual subscription · Auto-renews on expiry · Cancel anytime
-              before renewal
-            </p>
-          </div>
-        </div>
+        <p style={{ textAlign: "center", color: "#bfbfbf", fontSize: 12, marginTop: 32 }}>
+          Annual subscription · Auto-renews on expiry · Cancel anytime before renewal
+        </p>
       </div>
     </div>
   );

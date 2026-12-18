@@ -20,9 +20,10 @@ import {
   FaFilter,
   FaUserCheck,
   FaUniversity,
+  FaWallet,
+  FaFileInvoice,
   FaMoneyCheckAlt,
   FaPercent,
-  FaLightbulb,
   FaUserPlus,
   FaEnvelope,
   FaWhatsapp,
@@ -77,7 +78,7 @@ import AdminAILifetimeFeeWaiverPanel from "./AdminAILifetimeFeeWaiverPanel";
 import AdminAILatestFirstParticipatedPanel from "./AdminAILatestFirstParticipatedPanel";
 import AdminAILenderCampaignModal from "./AdminAILenderCampaignModal";
 import AdminAIAutoEmailDraftModal from "./AdminAIAutoEmailDraftModal";
-import { OXYINSIGHTS_PATH } from "./adminAINavigation";
+import { EXTENDED_DEALS_PATH, OXYINSIGHTS_PATH } from "./adminAINavigation";
 import { exportTopReferrersLentTreePdf } from "./exportTopReferrersLentTreePdf";
 import { downloadTopPaidEarnedExcel } from "./AdminAITopPaidEarnedReferrersPage";
 import AdminAIYearWiseDealsPanel from "./AdminAIYearWiseDealsPanel";
@@ -3064,7 +3065,27 @@ const AdminAIDashboard = () => {
             </div>
           </header>
 
-          <AdminRunningExtendedDealsPanel />
+          <section className="admin-ai-pro-section admin-ai-ext-deals-entry">
+            <button
+              type="button"
+              className="admin-ai-pro-section-head admin-ai-yearwise-header admin-ai-ext-deals-entry-btn"
+              onClick={() => navigate(EXTENDED_DEALS_PATH)}
+            >
+              <div className="admin-ai-pro-section-icon admin-ai-pro-section-icon--deals">
+                <FaBriefcase />
+              </div>
+              <div className="admin-ai-yearwise-header-copy">
+                <h2>Extended Deals</h2>
+                <p>
+                  Live (non-test) deals whose tenure was extended — extensions, deal value,
+                  participation, returned, and current active amount.
+                </p>
+              </div>
+              <span className="admin-ai-yearwise-header-meta">
+                <span className="admin-ai-yearwise-header-open">Open →</span>
+              </span>
+            </button>
+          </section>
 
           {loadError && (
             <div className="alert alert-danger d-flex justify-content-between align-items-center">
@@ -3296,6 +3317,38 @@ const AdminAIDashboard = () => {
                 </button>
                 <button
                   type="button"
+                  className="admin-ai-pro-section-head admin-ai-yearwise-header admin-ai-ref-portfolio-entry"
+                  onClick={() => navigate("/adminAIDashboard/wallet-loaded-users", { state: { from: "/adminAIDashboard" } })}
+                >
+                  <div className="admin-ai-pro-section-icon admin-ai-pro-section-icon--yearwise">
+                    <FaWallet />
+                  </div>
+                  <div className="admin-ai-yearwise-header-copy">
+                    <h2>Wallet Loaded Users Data</h2>
+                    <p>Select a date to view lenders whose wallets were loaded, including profile and amount details.</p>
+                  </div>
+                  <span className="admin-ai-yearwise-header-meta">
+                    <span className="admin-ai-yearwise-header-open">Open →</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="admin-ai-pro-section-head admin-ai-yearwise-header admin-ai-ref-portfolio-entry"
+                  onClick={() => navigate("/adminAIDashboard/payslip-reader", { state: { from: "/adminAIDashboard" } })}
+                >
+                  <div className="admin-ai-pro-section-icon admin-ai-pro-section-icon--yearwise">
+                    <FaFileInvoice />
+                  </div>
+                  <div className="admin-ai-yearwise-header-copy">
+                    <h2>AI Payslip Document Reader</h2>
+                    <p>Upload a payslip PDF and extract employee, employer, and salary details.</p>
+                  </div>
+                  <span className="admin-ai-yearwise-header-meta">
+                    <span className="admin-ai-yearwise-header-open">Open →</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
                   className="admin-ai-pro-section-head admin-ai-yearwise-header admin-ai-ref-portfolio-entry admin-ai-cms-entry"
                   onClick={() => navigate("/adminAIDashboard/cms-payments", { state: { from: "/adminAIDashboard" } })}
                 >
@@ -3321,22 +3374,6 @@ const AdminAIDashboard = () => {
                   <div className="admin-ai-yearwise-header-copy">
                     <h2>Lender ROI Portfolio</h2>
                     <p>Search deals by monthly lender ROI, then open a deal for users and participation amounts.</p>
-                  </div>
-                  <span className="admin-ai-yearwise-header-meta">
-                    <span className="admin-ai-yearwise-header-open">Open →</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="admin-ai-pro-section-head admin-ai-yearwise-header admin-ai-ref-portfolio-entry admin-ai-intel-entry"
-                  onClick={() => navigate("/adminAIDashboard/deal-intelligence", { state: { from: "/adminAIDashboard" } })}
-                >
-                  <div className="admin-ai-pro-section-icon admin-ai-pro-section-icon--yearwise admin-ai-pro-section-icon--intel">
-                    <FaLightbulb />
-                  </div>
-                  <div className="admin-ai-yearwise-header-copy">
-                    <h2>Deal Closure &amp; AI Suggestions</h2>
-                    <p>How many deals are closed, ROI-based close/relaunch recommendations, and launch size. Click to open.</p>
                   </div>
                   <span className="admin-ai-yearwise-header-meta">
                     <span className="admin-ai-yearwise-header-open">Open →</span>

@@ -189,19 +189,15 @@ const Loginotp = () => {
           return;
         }
         toastrSuccess("Login Success!");
-        // Link Google account if user came via Google flow (non-blocking)
-        if (googleModal?.pendingLink && googleModal?.accessToken) {
-          try {
-            await axios.post(
-              `${BASE_URL}/v1/user/${retriveresponse.data?.id}/linkGoogleAccount`,
-              { accessToken: googleModal.accessToken },
-              { headers: { "Content-Type": "application/json", accessToken: sessionStorage.getItem("accessToken") } }
-            );
-            toastrSuccess("Google account linked! Next time you can login with Google directly.");
-          } catch (e) { /* non-blocking */ }
-          setGoogleModal(null);
-        }
+
         const role = retriveresponse.data.primaryType;
+        if (role === "LENDER") {
+          history("/lenderAIDashboard/" + retriveresponse.data.id);
+        } else if (role === "ADMIN" || role === "HELPDESKADMIN" || role === "SUPERADMIN" || role === "PRIMARYADMIN") {
+          history("/oxyloansadmindashboard");
+        } else {
+          history("/borrowerDashboard");
+        }
         Swal.fire({
             title: "Login Success!",
             text: `Welcome back, Valued ${role}! Your trust drives us to serve you better every day.`,

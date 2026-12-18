@@ -17,12 +17,12 @@ const SELF_LOADING = new Set([
   "cms-payments",
   "cms-lender-payouts",
   "roi-based-deals",
-  "deal-intelligence",
   "deals-directory",
   "lender-directory",
   "membership-lookup",
   "shared-bank-accounts",
   "view-payments",
+  "secure-interest-payments",
 ]);
 
 const AdminAIFeaturePageInner = ({ feature }) => {
@@ -45,14 +45,12 @@ const AdminAIFeaturePageInner = ({ feature }) => {
     feature.id === "membership-lookup" ||
     feature.id === "cms-payments" ||
     feature.id === "cms-lender-payouts" ||
-    feature.id === "roi-based-deals" ||
-    feature.id === "deal-intelligence";
+    feature.id === "roi-based-deals";
 
   const showDashNav =
     feature.id === "cms-payments" ||
     feature.id === "cms-lender-payouts" ||
-    feature.id === "roi-based-deals" ||
-    feature.id === "deal-intelligence";
+    feature.id === "roi-based-deals";
 
   const refreshFeature = () => {
     reload();

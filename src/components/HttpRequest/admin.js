@@ -1,6 +1,10 @@
 import axios from "axios";
 import { API_USER_URL as API_BASE_URL, BASE_URL } from "../../config";
 const userisIn = "local"; //local or production
+const isLocalBrowser =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const AADHAAR_API_BASE_URL = isLocalBrowser ? "/oxyloans/v1/user/" : API_BASE_URL;
 // const API_BASE_URL =
 //   userisIn == "local"
 //     ? "http://ec2-15-207-239-145.ap-south-1.compute.amazonaws.com:8080/oxynew/v1/user/"
@@ -23,6 +27,61 @@ export const getEmail = () => {
 export const getUserSessionTime = () => {
   return sessionStorage.getItem("tokenTime");
 };
+
+export const verifyAadhaarSmartOcr = (file, side = "document") => {
+  const data = new FormData();
+  data.append("file", file);
+  return axios.post(`${AADHAAR_API_BASE_URL}verifyAadhaar1`, data, {
+    params: { verificationId: `aadhaar-${side}-${Date.now()}` },
+    headers: { accessToken: getToken() },
+  });
+};
+
+export const verifyAadhaarFaceMatch = (aadhaarImage, selfieImage, threshold = 0.75) => {
+  const data = new FormData();
+  data.append("aadhaarImage", aadhaarImage);
+  data.append("selfieImage", selfieImage);
+  return axios.post(`${AADHAAR_API_BASE_URL}aadhaar/face-match`, data, {
+    params: { verificationId: `face-${Date.now()}`, threshold },
+    headers: { accessToken: getToken() },
+  });
+};
+
+export const verifyPan360 = (pan, name = "") =>
+  axios.post(`${AADHAAR_API_BASE_URL}pan/360`, { pan, name }, {
+    headers: { "Content-Type": "application/json", accessToken: getToken() },
+  });
+
+export const verifyPanSmartOcr = (file) => {
+  const data = new FormData();
+  data.append("file", file);
+  return axios.post(`${AADHAAR_API_BASE_URL}pan/smart-ocr`, data, {
+    params: { verificationId: `pan-ocr-${Date.now()}` },
+    headers: { accessToken: getToken() },
+  });
+};
+
+export const verifyDigiLockerAccount = (userId, aadhaarNumber) =>
+  axios.post(`${AADHAAR_API_BASE_URL}aadhaar/digilocker/${userId}/verify-account`, { aadhaarNumber }, {
+    headers: { "Content-Type": "application/json", accessToken: getToken() },
+  });
+
+export const createDigiLockerUrl = (userId, userFlow = "signin", redirectUrl) =>
+  axios.post(`${AADHAAR_API_BASE_URL}aadhaar/digilocker/${userId}/create-url`, { userFlow, redirectUrl }, {
+    headers: { "Content-Type": "application/json", accessToken: getToken() },
+  });
+
+export const getDigiLockerStatus = (verificationId, referenceId) =>
+  axios.get(`${AADHAAR_API_BASE_URL}aadhaar/digilocker/status`, {
+    params: { verificationId, referenceId },
+    headers: { accessToken: getToken() },
+  });
+
+export const getDigiLockerAadhaarDocument = (verificationId, referenceId) =>
+  axios.get(`${AADHAAR_API_BASE_URL}aadhaar/digilocker/document`, {
+    params: { verificationId, referenceId },
+    headers: { accessToken: getToken() },
+  });
 
 const handleApiRequestAfterLoginService = async (
   baseurl,
@@ -1343,6 +1402,27 @@ export const getAdminAIActiveLenders = async (pageNo = 1, pageSize = 10, filters
   return response.data;
 };
 
+export const getAdminAIWalletLoadedUsers = async (date) => {
+  const response = await axios.get(`${API_BASE_URL}admin/registered-users/wallet-loaded-users`, {
+    headers: adminRegisteredUsersHeaders(),
+    params: { date: date || undefined },
+    timeout: 120000,
+  });
+  return response.data;
+};
+
+export const analyzeAdminAIPayslip = async (file, password = "") => {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("fileName", file?.name || "payslip.pdf");
+  if (password) formData.append("password", password);
+  const response = await axios.post(`${API_BASE_URL}payslip/analyze`, formData, {
+    headers: { ...adminRegisteredUsersHeaders(), "Content-Type": "multipart/form-data" },
+    timeout: 180000,
+  });
+  return response.data;
+};
+
 /** Latest first-time / newly participated lenders (default last 12). Optional date or fromDate/toDate. */
 export const getAdminAILatestFirstParticipations = async ({
   date = "",
@@ -1742,49 +1822,6 @@ export const uploadAdminAILenderCampaignImage = async (file) => {
     throw new Error(payload?.message || "Image upload did not return a URL.");
   }
   return url;
-};
-
-export const getAdminLenderQueriesCount = async (lenderId) => {
-  const token = getToken();
-  return handleApiRequestAfterLoginService(
-    API_BASE_URL,
-    `${lenderId}/allQueriesCount`,
-    "GET",
-    token
-  );
-};
-
-export const uploadAdminLenderQueryImage = async (lenderId, file) => {
-  const token = getToken();
-  const formData = new FormData();
-  formData.append("USERQUERYSCREENSHOT", file);
-  return handleApiRequestAfterLoginService(
-    API_BASE_URL,
-    `${lenderId}/userQueryScreenshot`,
-    "POST",
-    token,
-    formData,
-    { "Content-Type": "multipart/form-data" }
-  );
-};
-
-export const writeAdminLenderQuery = async (lenderId, queryData) => {
-  const token = getToken();
-  const profiledata = queryData?.profiledata || {};
-  const payload = {
-    query: `${queryData?.query || ""}${queryData?.urlquery || ""}`,
-    documentId: queryData?.documentId || 0,
-    email: profiledata.email,
-    mobileNumber: profiledata.mobileNumber,
-  };
-
-  return handleApiRequestAfterLoginService(
-    API_BASE_URL,
-    `${lenderId}/readingQueriesFromUsers`,
-    "POST",
-    token,
-    payload
-  );
 };
 
 export const parseAdminAICampaignExcelRecipients = async (file) => {
@@ -2633,5 +2670,28 @@ export const getBorrowerLoanGeneratedFiles = async () => {
     token
   );
   return response;
+};
+
+export const getAdminLenderQueriesCount = async (lenderId) => {
+  const token = getToken();
+  return await axios.get(`${AI_BASE_URL}admin/lenders/${lenderId}/queries/count`, {
+    headers: { accessToken: token },
+  });
+};
+
+export const uploadAdminLenderQueryImage = async (lenderId, file) => {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append("file", file);
+  return await axios.post(`${AI_BASE_URL}admin/lenders/${lenderId}/queries/upload`, formData, {
+    headers: { accessToken: token, "Content-Type": "multipart/form-data" },
+  });
+};
+
+export const writeAdminLenderQuery = async (lenderId, payload) => {
+  const token = getToken();
+  return await axios.post(`${AI_BASE_URL}admin/lenders/${lenderId}/queries`, payload, {
+    headers: { accessToken: token },
+  });
 };
 
